@@ -152,28 +152,57 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       .catch(() => {});
   }, []);
 
-  // Actualización en vivo mediante SSE sin recargar la página
+  // Actualización en vivo mediante WebSocket (Durable Object) sin recargar la página
   useEffect(() => {
-    let source: EventSource | null = null;
+    let ws: WebSocket | null = null;
+    let reconnectTimer: number | null = null;
+    let disposed = false;
+    let attempt = 0;
 
-    if (typeof EventSource !== 'undefined') {
-      source = new EventSource(`${API_URL}/api/events`);
+    const wsBase = API_URL.replace(/^https:\/\//i, 'wss://').replace(/^http:\/\//i, 'ws://');
 
-      const handleCatalogChange = () => {
-        setCatalogVersion((v) => v + 1);
-        void syncCartWithServer();
-      };
+    const connect = () => {
+      if (disposed || typeof WebSocket === 'undefined') return;
 
-      const handleSettingsChange = () => {
-        fetchPublicSettings()
-          .then((s) => setSettings(s))
-          .catch(() => {});
-      };
+      try {
+        ws = new WebSocket(`${wsBase}/api/ws`);
+      } catch {
+        return;
+      }
 
-      source.addEventListener('products', handleCatalogChange);
-      source.addEventListener('collections', handleCatalogChange);
-      source.addEventListener('settings', handleSettingsChange);
-    }
+      ws.addEventListener('open', () => {
+        attempt = 0;
+      });
+
+      ws.addEventListener('message', (ev) => {
+        try {
+          const msg = JSON.parse(String(ev.data)) as { event?: string };
+          if (msg.event === 'products' || msg.event === 'collections') {
+            setCatalogVersion((v) => v + 1);
+            void syncCartWithServer();
+          } else if (msg.event === 'settings') {
+            fetchPublicSettings()
+              .then((s) => setSettings(s))
+              .catch(() => {});
+          }
+        } catch {
+          // ignorar mensajes que no son JSON
+        }
+      });
+
+      ws.addEventListener('close', () => {
+        if (disposed) return;
+        const delayMs = Math.min(15000, 2000 * Math.pow(2, attempt));
+        attempt += 1;
+        reconnectTimer = window.setTimeout(connect, delayMs);
+      });
+
+      ws.addEventListener('error', () => {
+        ws?.close();
+      });
+    };
+
+    connect();
 
     const handleVisibility = () => {
       if (document.visibilityState === 'visible') {
@@ -184,7 +213,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     document.addEventListener('visibilitychange', handleVisibility);
 
     return () => {
-      source?.close();
+      disposed = true;
+      if (reconnectTimer !== null) window.clearTimeout(reconnectTimer);
+      ws?.close();
       document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, [syncCartWithServer]);

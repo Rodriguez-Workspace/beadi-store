@@ -13,7 +13,7 @@ import { useSearchParams } from 'react-router-dom';
 import { ProductCard } from '../components/ProductCard';
 import { SnowOverlay } from '../components/SnowOverlay';
 import { useStore } from '../context/StoreContext';
-import { fetchCollections, fetchProducts, resolveAssetUrl } from '../lib/api';
+import { fetchCollections, fetchProducts } from '../lib/api';
 import type { Collection, Product } from '../types';
 
 export function HomePage() {
@@ -224,7 +224,7 @@ export function HomePage() {
           {/* Santa asomado más compacto para dejar ver el catálogo enseguida */}
           <div className="relative mx-auto -mt-3 max-w-xs sm:-mt-5">
             <img
-              src={resolveAssetUrl('/uploads/seed/hero-santa.jpg')}
+              src="/hero-santa.jpg"
               alt="Papá Noel navideño beadi con Hama Beads"
               className="mx-auto h-40 w-40 rounded-t-full object-cover shadow-2xl ring-4 ring-[#F4A968]/35 sm:h-48 sm:w-48"
             />
@@ -389,21 +389,32 @@ export function HomePage() {
               ))}
             </div>
           ) : filteredProducts.length === 0 ? (
-            <div className="rounded-3xl bg-white p-8 text-center shadow-xs sm:p-12">
-              <p className="text-lg font-bold text-[#1E2421]">
-                No hay diseños que coincidan con esos filtros
-              </p>
-              <p className="mt-1 text-sm text-neutral-600">
-                Prueba quitando algún filtro para explorar todos los Hama Beads navideños.
-              </p>
-              <button
-                type="button"
-                onClick={clearCatalogFilters}
-                className="mt-5 rounded-full bg-[#B81D13] px-6 py-2.5 text-sm font-bold text-white"
-              >
-                Mostrar todo el catálogo
-              </button>
-            </div>
+            allProducts.length === 0 ? (
+              <div className="rounded-3xl bg-white p-8 text-center shadow-xs sm:p-12">
+                <p className="text-lg font-bold text-[#1E2421]">
+                  Próximamente nuevos diseños navideños
+                </p>
+                <p className="mt-1 text-sm text-neutral-600">
+                  Estamos preparando nuestro catálogo de Hama Beads. ¡Vuelve pronto o explora nuestras colecciones!
+                </p>
+              </div>
+            ) : (
+              <div className="rounded-3xl bg-white p-8 text-center shadow-xs sm:p-12">
+                <p className="text-lg font-bold text-[#1E2421]">
+                  No hay diseños que coincidan con esos filtros
+                </p>
+                <p className="mt-1 text-sm text-neutral-600">
+                  Prueba quitando algún filtro para explorar todos los Hama Beads navideños.
+                </p>
+                <button
+                  type="button"
+                  onClick={clearCatalogFilters}
+                  className="mt-5 rounded-full bg-[#B81D13] px-6 py-2.5 text-sm font-bold text-white"
+                >
+                  Mostrar todo el catálogo
+                </button>
+              </div>
+            )
           ) : (
             <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
               {filteredProducts.map((product) => (
@@ -415,45 +426,47 @@ export function HomePage() {
       </section>
 
       {/* 3. MÁS VENDIDOS (BEST SELLERS) */}
-      <section id="mas-vendidos" className="scroll-mt-20 snow-dots-bg bg-[#2E5339] py-12 text-white sm:py-14">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="mb-8 flex items-center justify-between">
-            <div>
-              <h2 className="font-display text-3xl font-bold tracking-wide sm:text-4xl">
-                Más Vendidos
-              </h2>
-              <p className="mt-1 text-sm text-white/80">
-                Los favoritos en Hama Beads para tu árbol y regalos navideños
-              </p>
+      {visibleBestSellers.length > 0 && (
+        <section id="mas-vendidos" className="scroll-mt-20 snow-dots-bg bg-[#2E5339] py-12 text-white sm:py-14">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <div className="mb-8 flex items-center justify-between">
+              <div>
+                <h2 className="font-display text-3xl font-bold tracking-wide sm:text-4xl">
+                  Más Vendidos
+                </h2>
+                <p className="mt-1 text-sm text-white/80">
+                  Los favoritos en Hama Beads para tu árbol y regalos navideños
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => shiftBestSellers(-1)}
+                  aria-label="Anterior"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#2E5339] shadow transition hover:bg-[#F4A968] hover:text-[#8E150D]"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => shiftBestSellers(1)}
+                  aria-label="Siguiente"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#2E5339] shadow transition hover:bg-[#F4A968] hover:text-[#8E150D]"
+                >
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </div>
             </div>
 
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => shiftBestSellers(-1)}
-                aria-label="Anterior"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#2E5339] shadow transition hover:bg-[#F4A968] hover:text-[#8E150D]"
-              >
-                <ArrowLeft className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => shiftBestSellers(1)}
-                aria-label="Siguiente"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#2E5339] shadow transition hover:bg-[#F4A968] hover:text-[#8E150D]"
-              >
-                <ArrowRight className="h-4 w-4" />
-              </button>
+            <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+              {visibleBestSellers.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
             </div>
           </div>
-
-          <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
-            {visibleBestSellers.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* 4. ENCUENTRA EL REGALO PERFECTO + SUGERENCIAS CURADAS */}
       <section id="regalos" className="scroll-mt-20 bg-[#F4F1EC] py-12 pb-20 sm:py-14 sm:pb-20">
