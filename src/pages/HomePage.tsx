@@ -9,7 +9,7 @@ import {
   X,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { ProductCard } from '../components/ProductCard';
 import { SnowOverlay } from '../components/SnowOverlay';
 import { useStore } from '../context/StoreContext';
@@ -18,6 +18,7 @@ import type { Collection, Product } from '../types';
 
 export function HomePage() {
   const { settings } = useStore();
+  const [searchParams] = useSearchParams();
   const [allProducts, setAllProducts] = useState<Product[]>([]);
   const [collections, setCollections] = useState<Collection[]>([]);
   const [giftResults, setGiftResults] = useState<Product[]>([]);
@@ -25,7 +26,17 @@ export function HomePage() {
   const [bestSellerOffset, setBestSellerOffset] = useState(0);
 
   // Filtros en tiempo real del Catálogo Principal (#catalogo)
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(() => searchParams.get('q') || '');
+
+  useEffect(() => {
+    const paramQ = searchParams.get('q') || '';
+    if (paramQ) {
+      setSearchQuery(paramQ);
+      window.setTimeout(() => {
+        document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' });
+      }, 100);
+    }
+  }, [searchParams]);
   const [selectedCollection, setSelectedCollection] = useState('all');
   const [selectedSize, setSelectedSize] = useState('ALL');
   const [selectedType, setSelectedType] = useState('ALL');
@@ -241,14 +252,11 @@ export function HomePage() {
               </h2>
             </div>
 
-            <div className="flex items-center gap-3 text-xs font-bold text-neutral-600">
+            <div className="text-xs font-bold text-neutral-600">
               <span>
                 Mostrando <strong className="text-[#1E2421]">{filteredProducts.length}</strong> de{' '}
                 {allProducts.length} diseños
               </span>
-              <Link to="/tienda" className="text-[#B81D13] hover:underline">
-                Vista dedicada →
-              </Link>
             </div>
           </div>
 

@@ -23,9 +23,6 @@ export function FloatingCartBar() {
             <ShoppingBag className="h-4 w-4" />
           </span>
           <div className="min-w-0">
-            <p className="truncate text-[11px] font-semibold text-white/80 sm:text-xs">
-              {cartCount} {cartCount === 1 ? 'producto' : 'productos'}
-            </p>
             <p className="truncate text-xs font-extrabold text-white sm:text-sm">
               Total: {formatPEN(cartTotal, settings.currency_symbol)}
             </p>

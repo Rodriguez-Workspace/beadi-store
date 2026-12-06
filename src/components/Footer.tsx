@@ -1,5 +1,4 @@
 import { MessageCircle, Sparkles } from 'lucide-react';
-import { Link } from 'react-router-dom';
 import { useStore } from '../context/StoreContext';
 import { buildDirectWhatsappUrl } from '../lib/format';
 
@@ -37,11 +36,6 @@ export function Footer() {
               <a href="/#catalogo" className="hover:text-white">
                 Catálogo Principal
               </a>
-            </li>
-            <li>
-              <Link to="/tienda" className="hover:text-white">
-                Vista de Filtros Avanzados
-              </Link>
             </li>
             <li>
               <a href="/#mas-vendidos" className="hover:text-white">

@@ -159,7 +159,7 @@ export function CheckoutPage() {
           </div>
 
           <div className="mt-6 text-center">
-            <Link to="/tienda" className="text-sm font-bold text-[#B81D13] hover:underline">
+            <Link to="/" className="text-sm font-bold text-[#B81D13] hover:underline">
               Seguir viendo el catálogo
             </Link>
           </div>
@@ -178,7 +178,7 @@ export function CheckoutPage() {
             Agrega algunos diseños de Hama Beads navideños antes de enviar tu pedido por WhatsApp.
           </p>
           <Link
-            to="/tienda"
+            to="/"
             className="mt-6 inline-block rounded-full bg-[#B81D13] px-7 py-3 text-sm font-bold text-white"
           >
             Explorar Tienda

@@ -13,7 +13,8 @@ export function SearchModal() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setSearchOpen(false);
-    navigate(`/tienda${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ''}`);
+    const term = query.trim();
+    navigate(`/${term ? `?q=${encodeURIComponent(term)}` : ''}#catalogo`);
   };
 
   return (

@@ -14,7 +14,7 @@ export function Navbar() {
   const handleQuickSearch = (e: React.FormEvent) => {
     e.preventDefault();
     const term = quickQuery.trim();
-    navigate(`/tienda${term ? `?q=${encodeURIComponent(term)}` : ''}`);
+    navigate(`/${term ? `?q=${encodeURIComponent(term)}` : ''}#catalogo`);
     setMobileOpen(false);
   };
 
@@ -115,12 +115,7 @@ export function Navbar() {
             <ShoppingCart className="h-4 w-4 text-[#F4A968]" />
             <span className="text-xs font-extrabold whitespace-nowrap">
               {cartCount > 0 ? (
-                <>
-                  <span className="hidden sm:inline">
-                    {formatPEN(cartTotal, settings.currency_symbol)} ·{' '}
-                  </span>
-                  {cartCount}
-                </>
+                formatPEN(cartTotal, settings.currency_symbol)
               ) : (
                 <span className="hidden sm:inline">Carrito</span>
               )}

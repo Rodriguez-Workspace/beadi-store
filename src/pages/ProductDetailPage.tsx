@@ -51,7 +51,7 @@ export function ProductDetailPage() {
         <h1 className="font-display text-3xl text-[#B81D13]">Producto no encontrado</h1>
         <p className="mt-2 text-sm text-neutral-600">{error}</p>
         <Link
-          to="/tienda"
+          to="/"
           className="mt-6 inline-block rounded-full bg-[#2E5339] px-6 py-3 text-sm font-bold text-white"
         >
           Volver al catálogo
@@ -79,7 +79,7 @@ export function ProductDetailPage() {
     <div className="bg-[#F4F1EC] py-8 pb-24 sm:py-10">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <Link
-          to="/tienda"
+          to="/"
           className="mb-5 inline-flex items-center gap-2 text-sm font-bold text-[#2E5339] hover:text-[#B81D13] sm:mb-6"
         >
           <ArrowLeft className="h-4 w-4" />

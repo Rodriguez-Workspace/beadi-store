@@ -46,14 +46,7 @@ export function CartDrawer() {
         <div className="flex items-center justify-between bg-[#B81D13] px-4 py-3.5 text-white sm:px-5 sm:py-4">
           <div className="flex items-center gap-2">
             <ShoppingBag className="h-5 w-5 text-[#F4A968]" />
-            <div>
-              <h2 className="font-display text-xl tracking-wide uppercase">Tu Carrito beadi</h2>
-              {cartCount > 0 && (
-                <p className="text-[11px] text-[#FDE6CE]">
-                  {cartCount} / {ECOMMERCE_LIMITS.MAX_TOTAL_UNITS_PER_ORDER} unidades máx.
-                </p>
-              )}
-            </div>
+            <h2 className="font-display text-xl tracking-wide uppercase">Tu Carrito beadi</h2>
           </div>
           <button
             type="button"
@@ -91,11 +84,11 @@ export function CartDrawer() {
                 Explora nuestros adornos y kits de Hama Beads navideños para armar tu pedido.
               </p>
               <Link
-                to="/tienda"
+                to="/"
                 onClick={() => setCartOpen(false)}
                 className="mt-5 rounded-full bg-[#2E5339] px-6 py-2.5 text-sm font-bold text-white transition hover:bg-[#23412C]"
               >
-                Ir a la Tienda
+                Ver Catálogo
               </Link>
             </div>
           ) : (
