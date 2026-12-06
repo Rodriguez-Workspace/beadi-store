@@ -176,7 +176,7 @@ export function HomePage() {
         <div className="relative z-10 mx-auto max-w-6xl px-4 text-center">
           <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1 text-[11px] font-bold uppercase tracking-widest text-[#FDE6CE] backdrop-blur-xs">
             <Sparkles className="h-3.5 w-3.5 text-[#F4A968]" />
-            {settings.store_name} · Tienda Navideña de Hama Beads ({settings.currency_symbol})
+            {settings.store_name} · Tienda Navideña de Hama Beads
           </div>
 
           <h1 className="font-display festive-text-snow text-4xl font-bold tracking-tight text-[#FFE3C2] uppercase sm:text-6xl">
