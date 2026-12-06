@@ -112,8 +112,8 @@ export function CheckoutPage() {
 
   if (confirmed) {
     return (
-      <div className="min-h-[80vh] bg-[#F4F1EC] py-12">
-        <div className="mx-auto max-w-2xl rounded-[32px] bg-white p-8 shadow-xl">
+      <div className="min-h-[80vh] bg-[#F4F1EC] px-4 py-8 sm:py-12">
+        <div className="mx-auto max-w-2xl rounded-3xl bg-white p-5 shadow-xl sm:rounded-[32px] sm:p-8">
           <div className="flex flex-col items-center text-center">
             <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#25D366]/15 text-[#25D366]">
               <CheckCircle2 className="h-10 w-10" />
@@ -130,8 +130,8 @@ export function CheckoutPage() {
             </p>
           </div>
 
-          <div className="mt-6 rounded-2xl bg-[#F4F1EC] p-4">
-            <pre className="whitespace-pre-wrap font-sans text-xs leading-relaxed text-[#1E2421]">
+          <div className="mt-6 overflow-x-auto rounded-2xl bg-[#F4F1EC] p-4">
+            <pre className="whitespace-pre-wrap break-words font-sans text-xs leading-relaxed text-[#1E2421]">
               {confirmed.whatsappMessage}
             </pre>
           </div>
@@ -214,7 +214,7 @@ export function CheckoutPage() {
           <form
             noValidate
             onSubmit={handleSubmit}
-            className="space-y-4 rounded-[28px] bg-white p-6 shadow-md lg:col-span-3 sm:p-8"
+            className="space-y-4 rounded-3xl bg-white p-5 shadow-md sm:rounded-[28px] sm:p-8 lg:col-span-3"
           >
             <h2 className="font-display text-xl font-bold text-[#2E5339]">
               1. Tus datos para el resumen
@@ -355,7 +355,7 @@ export function CheckoutPage() {
           </form>
 
           {/* Resumen */}
-          <div className="h-fit rounded-[28px] bg-white p-6 shadow-md lg:col-span-2">
+          <div className="h-fit rounded-3xl bg-white p-5 shadow-md sm:rounded-[28px] sm:p-6 lg:col-span-2">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="font-display text-xl font-bold text-[#2E5339]">
                 2. Resumen del pedido
@@ -371,16 +371,16 @@ export function CheckoutPage() {
                   <img
                     src={resolveAssetUrl(product.imageUrl)}
                     alt={product.name}
-                    className="h-14 w-14 rounded-xl object-cover bg-[#B81D13]"
+                    className="h-14 w-14 shrink-0 rounded-xl object-cover bg-[#B81D13]"
                   />
-                  <div className="flex-1">
-                    <p className="text-sm font-bold text-[#1E2421]">{product.name}</p>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-bold text-[#1E2421]">{product.name}</p>
                     <p className="text-xs text-neutral-500">
                       {quantity} × {formatPEN(product.finalPrice, settings.currency_symbol)} ·{' '}
                       {beadSizeLabel(product.beadSize)}
                     </p>
                   </div>
-                  <span className="text-sm font-extrabold text-[#B81D13]">
+                  <span className="shrink-0 text-sm font-extrabold text-[#B81D13]">
                     {formatPEN(product.finalPrice * quantity, settings.currency_symbol)}
                   </span>
                 </div>

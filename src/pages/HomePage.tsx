@@ -205,8 +205,8 @@ export function HomePage() {
             aria-hidden="true"
           />
 
-          <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-3 px-4">
-            <form onSubmit={handleHeroSearch} className="relative flex-1 min-w-[230px] max-w-md">
+          <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-2.5 px-4 sm:gap-3">
+            <form onSubmit={handleHeroSearch} className="relative w-full sm:flex-1 sm:min-w-[240px] sm:max-w-md">
               <Search className="absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-neutral-500" />
               <input
                 type="text"
@@ -220,7 +220,7 @@ export function HomePage() {
 
             <a
               href="#catalogo"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#B81D13] px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow transition hover:bg-[#8E150D]"
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#B81D13] px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow transition hover:bg-[#8E150D] sm:flex-none sm:px-5"
             >
               Ver Catálogo ({allProducts.length})
               <ArrowDown className="h-3.5 w-3.5" />
@@ -233,7 +233,7 @@ export function HomePage() {
                 setSelectedCollection('all');
                 scrollToCatalog();
               }}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#2E5339] px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow transition hover:bg-[#1F3B28]"
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#2E5339] px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow transition hover:bg-[#1F3B28] sm:flex-none"
             >
               <Flame className="h-3.5 w-3.5 text-[#F4A968]" />
               Ofertas
@@ -243,7 +243,7 @@ export function HomePage() {
       </section>
 
       {/* 2. CATÁLOGO COMPLETO PRINCIPAL DIRECTO EN LA PORTADA */}
-      <section id="catalogo" className="bg-[#F4F1EC] py-10 text-[#1E2421]">
+      <section id="catalogo" className="scroll-mt-20 bg-[#F4F1EC] py-8 text-[#1E2421] sm:py-10">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -267,7 +267,7 @@ export function HomePage() {
           </div>
 
           {/* Pills interactivos de Colecciones */}
-          <div className="mb-5 flex gap-2.5 overflow-x-auto pb-2">
+          <div className="no-scrollbar mb-4 flex gap-2 overflow-x-auto pb-2">
             <button
               type="button"
               onClick={() => setSelectedCollection('all')}
@@ -300,8 +300,8 @@ export function HomePage() {
           </div>
 
           {/* Barra compacta de filtros */}
-          <div className="mb-7 flex flex-wrap items-center gap-2.5 rounded-2xl bg-white p-3.5 shadow-xs">
-            <div className="flex items-center gap-1.5 text-xs font-bold uppercase text-[#2E5339]">
+          <div className="mb-6 grid grid-cols-2 gap-2 rounded-2xl bg-white p-3 shadow-xs sm:mb-7 sm:flex sm:flex-wrap sm:items-center sm:gap-2.5 sm:p-3.5">
+            <div className="col-span-2 flex items-center gap-1.5 text-xs font-bold uppercase text-[#2E5339] sm:col-span-1">
               <SlidersHorizontal className="h-4 w-4" />
               Filtrar:
             </div>
@@ -309,7 +309,7 @@ export function HomePage() {
             <select
               value={selectedSize}
               onChange={(e) => setSelectedSize(e.target.value)}
-              className="rounded-full border border-neutral-200 bg-[#F4F1EC] px-3.5 py-1.5 text-xs font-semibold outline-none"
+              className="w-full rounded-full border border-neutral-200 bg-[#F4F1EC] px-3 py-2 text-xs font-semibold outline-none sm:w-auto sm:px-3.5 sm:py-1.5"
             >
               <option value="ALL">Tamaño: Todos</option>
               <option value="MINI">Mini 2.6mm</option>
@@ -319,7 +319,7 @@ export function HomePage() {
             <select
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value)}
-              className="rounded-full border border-neutral-200 bg-[#F4F1EC] px-3.5 py-1.5 text-xs font-semibold outline-none"
+              className="w-full rounded-full border border-neutral-200 bg-[#F4F1EC] px-3 py-2 text-xs font-semibold outline-none sm:w-auto sm:px-3.5 sm:py-1.5"
             >
               <option value="ALL">Tipo: Todos</option>
               <option value="FIGURE">Figura Terminada</option>
@@ -327,7 +327,7 @@ export function HomePage() {
               <option value="PACK">Pack Navideño</option>
             </select>
 
-            <label className="flex cursor-pointer items-center gap-1.5 rounded-full border border-neutral-200 bg-[#F4F1EC] px-3.5 py-1.5 text-xs font-semibold">
+            <label className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-neutral-200 bg-[#F4F1EC] px-3 py-2 text-xs font-semibold sm:w-auto sm:px-3.5 sm:py-1.5">
               <input
                 type="checkbox"
                 checked={onlyOnSale}
@@ -340,7 +340,7 @@ export function HomePage() {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="ml-auto rounded-full border border-neutral-200 bg-[#F4F1EC] px-3.5 py-1.5 text-xs font-semibold outline-none"
+              className="w-full rounded-full border border-neutral-200 bg-[#F4F1EC] px-3 py-2 text-xs font-semibold outline-none sm:ml-auto sm:w-auto sm:px-3.5 sm:py-1.5"
             >
               <option value="featured">Orden destacado</option>
               <option value="price_asc">Menor precio (S/)</option>
@@ -352,7 +352,7 @@ export function HomePage() {
               <button
                 type="button"
                 onClick={clearCatalogFilters}
-                className="inline-flex items-center gap-1 rounded-full bg-[#B81D13]/10 px-3 py-1.5 text-xs font-bold text-[#B81D13] hover:bg-[#B81D13]/20"
+                className="col-span-2 inline-flex items-center justify-center gap-1 rounded-full bg-[#B81D13]/10 px-3 py-2 text-xs font-bold text-[#B81D13] hover:bg-[#B81D13]/20 sm:col-span-1 sm:py-1.5"
               >
                 <X className="h-3.5 w-3.5" />
                 Limpiar
@@ -362,13 +362,13 @@ export function HomePage() {
 
           {/* Grilla principal de productos */}
           {loading ? (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
               {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-                <div key={n} className="h-80 animate-pulse rounded-[26px] bg-white" />
+                <div key={n} className="h-64 animate-pulse rounded-2xl bg-white sm:h-80 sm:rounded-[26px]" />
               ))}
             </div>
           ) : filteredProducts.length === 0 ? (
-            <div className="rounded-3xl bg-white p-12 text-center shadow-xs">
+            <div className="rounded-3xl bg-white p-8 text-center shadow-xs sm:p-12">
               <p className="text-lg font-bold text-[#1E2421]">
                 No hay diseños que coincidan con esos filtros
               </p>
@@ -384,7 +384,7 @@ export function HomePage() {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
               {filteredProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
@@ -394,7 +394,7 @@ export function HomePage() {
       </section>
 
       {/* 3. MÁS VENDIDOS (BEST SELLERS) */}
-      <section id="mas-vendidos" className="snow-dots-bg bg-[#2E5339] py-14 text-white">
+      <section id="mas-vendidos" className="scroll-mt-20 snow-dots-bg bg-[#2E5339] py-12 text-white sm:py-14">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="mb-8 flex items-center justify-between">
             <div>
@@ -426,7 +426,7 @@ export function HomePage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
             {visibleBestSellers.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
@@ -435,7 +435,7 @@ export function HomePage() {
       </section>
 
       {/* 4. ENCUENTRA EL REGALO PERFECTO + SUGERENCIAS CURADAS */}
-      <section id="regalos" className="bg-[#F4F1EC] py-14">
+      <section id="regalos" className="scroll-mt-20 bg-[#F4F1EC] py-12 sm:py-14">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="relative overflow-hidden rounded-[32px] bg-[#B81D13] px-5 pt-10 pb-8 text-white shadow-2xl sm:px-8">
             <div
@@ -548,7 +548,7 @@ export function HomePage() {
                   </button>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
                   {giftResults.map((product) => (
                     <ProductCard key={product.id} product={product} />
                   ))}

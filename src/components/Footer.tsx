@@ -12,7 +12,7 @@ export function Footer() {
   );
 
   return (
-    <footer id="contacto" className="bg-[#1C3524] pb-20 text-white">
+    <footer id="contacto" className="scroll-mt-20 bg-[#1C3524] pb-24 text-white">
       <div className="mx-auto grid max-w-6xl gap-8 px-6 py-12 md:grid-cols-3">
         <div>
           <div className="flex items-center gap-2">

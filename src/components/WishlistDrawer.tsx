@@ -11,9 +11,15 @@ export function WishlistDrawer() {
   if (!isWishlistOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-xs">
-      <div className="flex h-full w-full max-w-md flex-col bg-[#F4F1EC] shadow-2xl">
-        <div className="flex items-center justify-between bg-[#2E5339] px-5 py-4 text-white">
+    <div
+      onClick={() => setWishlistOpen(false)}
+      className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-xs"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="flex h-[100dvh] w-full max-w-md flex-col bg-[#F4F1EC] shadow-2xl"
+      >
+        <div className="flex items-center justify-between bg-[#2E5339] px-4 py-3.5 text-white sm:px-5 sm:py-4">
           <div className="flex items-center gap-2">
             <Heart className="h-5 w-5 fill-[#F4A968] text-[#F4A968]" />
             <h2 className="font-display text-xl tracking-wide uppercase">Tus Favoritos</h2>
@@ -28,7 +34,7 @@ export function WishlistDrawer() {
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-5">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-5">
           {wishlist.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center text-center">
               <Heart className="mb-3 h-12 w-12 text-[#B81D13]/40" />
@@ -47,13 +53,13 @@ export function WishlistDrawer() {
                   <img
                     src={resolveAssetUrl(product.imageUrl)}
                     alt={product.name}
-                    className="h-16 w-16 rounded-xl object-cover bg-[#B81D13]"
+                    className="h-16 w-16 shrink-0 rounded-xl object-cover bg-[#B81D13]"
                   />
-                  <div className="flex-1">
+                  <div className="min-w-0 flex-1">
                     <Link
                       to={`/producto/${product.slug}`}
                       onClick={() => setWishlistOpen(false)}
-                      className="text-sm font-bold text-[#1E2421] hover:text-[#B81D13]"
+                      className="block truncate text-sm font-bold text-[#1E2421] hover:text-[#B81D13]"
                     >
                       {product.name}
                     </Link>
@@ -61,7 +67,7 @@ export function WishlistDrawer() {
                       {formatPEN(product.finalPrice, settings.currency_symbol)}
                     </p>
                   </div>
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex shrink-0 items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => addToCart(product, 1)}

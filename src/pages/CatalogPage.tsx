@@ -97,7 +97,7 @@ export function CatalogPage() {
         </div>
 
         {/* Pills de colecciones */}
-        <div className="mb-4 flex gap-2 overflow-x-auto pb-2">
+        <div className="no-scrollbar mb-4 flex gap-2 overflow-x-auto pb-2">
           <button
             type="button"
             onClick={() => updateParam('collection', 'all')}
@@ -126,8 +126,8 @@ export function CatalogPage() {
         </div>
 
         {/* Barra de filtros */}
-        <div className="mb-8 flex flex-wrap items-center gap-3 rounded-2xl bg-white p-4 shadow-xs">
-          <div className="flex items-center gap-1.5 text-xs font-bold uppercase text-[#2E5339]">
+        <div className="mb-8 grid grid-cols-2 gap-2 rounded-2xl bg-white p-3.5 shadow-xs sm:flex sm:flex-wrap sm:items-center sm:gap-3 sm:p-4">
+          <div className="col-span-2 flex items-center gap-1.5 text-xs font-bold uppercase text-[#2E5339] sm:col-span-1">
             <SlidersHorizontal className="h-4 w-4" />
             Filtros:
           </div>
@@ -135,7 +135,7 @@ export function CatalogPage() {
           <select
             value={beadSize}
             onChange={(e) => updateParam('beadSize', e.target.value)}
-            className="rounded-full border border-neutral-200 bg-[#F4F1EC] px-4 py-2 text-xs font-semibold outline-none"
+            className="w-full rounded-full border border-neutral-200 bg-[#F4F1EC] px-3 py-2 text-xs font-semibold outline-none sm:w-auto sm:px-4"
           >
             <option value="ALL">Tamaño: Todos</option>
             <option value="MINI">Mini 2.6mm</option>
@@ -145,7 +145,7 @@ export function CatalogPage() {
           <select
             value={productType}
             onChange={(e) => updateParam('productType', e.target.value)}
-            className="rounded-full border border-neutral-200 bg-[#F4F1EC] px-4 py-2 text-xs font-semibold outline-none"
+            className="w-full rounded-full border border-neutral-200 bg-[#F4F1EC] px-3 py-2 text-xs font-semibold outline-none sm:w-auto sm:px-4"
           >
             <option value="ALL">Tipo: Todos</option>
             <option value="FIGURE">Figura Terminada</option>
@@ -153,7 +153,7 @@ export function CatalogPage() {
             <option value="PACK">Pack Navideño</option>
           </select>
 
-          <label className="flex cursor-pointer items-center gap-2 rounded-full border border-neutral-200 bg-[#F4F1EC] px-4 py-2 text-xs font-semibold">
+          <label className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-neutral-200 bg-[#F4F1EC] px-3 py-2 text-xs font-semibold sm:w-auto sm:px-4">
             <input
               type="checkbox"
               checked={onSale}
@@ -166,7 +166,7 @@ export function CatalogPage() {
           <select
             value={sort}
             onChange={(e) => updateParam('sort', e.target.value)}
-            className="ml-auto rounded-full border border-neutral-200 bg-[#F4F1EC] px-4 py-2 text-xs font-semibold outline-none"
+            className="w-full rounded-full border border-neutral-200 bg-[#F4F1EC] px-3 py-2 text-xs font-semibold outline-none sm:ml-auto sm:w-auto sm:px-4"
           >
             <option value="">Orden destacado</option>
             <option value="price_asc">Menor precio</option>
@@ -178,7 +178,7 @@ export function CatalogPage() {
           <button
             type="button"
             onClick={clearFilters}
-            className="text-xs font-bold text-[#B81D13] hover:underline"
+            className="col-span-2 text-center text-xs font-bold text-[#B81D13] hover:underline sm:col-span-1"
           >
             Limpiar
           </button>
@@ -186,13 +186,13 @@ export function CatalogPage() {
 
         {/* Grid de resultados */}
         {loading ? (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
             {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-              <div key={n} className="h-80 animate-pulse rounded-[26px] bg-white/70" />
+              <div key={n} className="h-64 animate-pulse rounded-2xl bg-white/70 sm:h-80 sm:rounded-[26px]" />
             ))}
           </div>
         ) : products.length === 0 ? (
-          <div className="rounded-3xl bg-white p-12 text-center shadow-xs">
+          <div className="rounded-3xl bg-white p-8 text-center shadow-xs sm:p-12">
             <p className="text-lg font-bold text-[#1E2421]">
               No hay productos que coincidan con tu búsqueda
             </p>
@@ -208,7 +208,7 @@ export function CatalogPage() {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
             {products.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}

@@ -329,7 +329,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     >
       {children}
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 rounded-full bg-[#1E3A28] px-5 py-3 text-sm font-semibold text-white shadow-xl border border-[#F4A968]/40">
+        <div
+          className={`fixed right-4 left-4 z-50 mx-auto max-w-sm rounded-full border border-[#F4A968]/40 bg-[#1E3A28] px-5 py-3 text-center text-xs font-semibold text-white shadow-xl sm:left-auto sm:right-5 sm:max-w-md sm:text-sm ${
+            totals.cartCount > 0 ? 'bottom-20 sm:bottom-20' : 'bottom-5'
+          }`}
+        >
           {toast}
         </div>
       )}

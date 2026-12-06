@@ -76,17 +76,17 @@ export function ProductDetailPage() {
   );
 
   return (
-    <div className="bg-[#F4F1EC] py-10">
+    <div className="bg-[#F4F1EC] py-8 pb-24 sm:py-10">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <Link
           to="/tienda"
-          className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-[#2E5339] hover:text-[#B81D13]"
+          className="mb-5 inline-flex items-center gap-2 text-sm font-bold text-[#2E5339] hover:text-[#B81D13] sm:mb-6"
         >
           <ArrowLeft className="h-4 w-4" />
           Volver al catálogo
         </Link>
 
-        <div className="grid gap-8 rounded-[32px] bg-white p-6 shadow-lg md:grid-cols-2 md:p-10">
+        <div className="grid gap-6 rounded-3xl bg-white p-4 shadow-lg sm:gap-8 sm:rounded-[32px] sm:p-6 md:grid-cols-2 md:p-10">
           {/* Imagen en marco navideño */}
           <div className="relative aspect-square overflow-hidden rounded-[24px] bg-gradient-to-b from-[#CA2B1B] to-[#9E180D]">
             {product.discountPercent > 0 && (
@@ -168,8 +168,8 @@ export function ProductDetailPage() {
             </div>
 
             {/* Acciones */}
-            <div className="mt-8 space-y-3">
-              <div className="flex items-center gap-3">
+            <div className="mt-6 space-y-3 sm:mt-8">
+              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
                 <div className="flex items-center gap-2 rounded-full border border-neutral-200 bg-[#F4F1EC] px-3 py-2">
                   <button
                     type="button"
@@ -192,9 +192,18 @@ export function ProductDetailPage() {
 
                 <button
                   type="button"
+                  onClick={() => toggleWishlist(product)}
+                  aria-label="Favorito"
+                  className="flex h-11 w-11 items-center justify-center rounded-full border border-neutral-200 bg-white text-[#B81D13] transition hover:bg-[#F4F1EC] sm:order-last sm:h-12 sm:w-12"
+                >
+                  <Heart className={`h-5 w-5 ${liked ? 'fill-[#B81D13]' : ''}`} />
+                </button>
+
+                <button
+                  type="button"
                   disabled={outOfStock || maxAddable <= 0}
                   onClick={() => addToCart(product, safeQty)}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#B81D13] px-6 py-3.5 text-sm font-bold text-white shadow-md transition hover:bg-[#9E190E] disabled:bg-neutral-300"
+                  className="flex w-full items-center justify-center gap-2 rounded-full bg-[#B81D13] px-6 py-3.5 text-sm font-bold text-white shadow-md transition hover:bg-[#9E190E] disabled:bg-neutral-300 sm:w-auto sm:flex-1"
                 >
                   <ShoppingBag className="h-4 w-4" />
                   {outOfStock
@@ -202,15 +211,6 @@ export function ProductDetailPage() {
                     : maxAddable <= 0
                       ? 'Tope alcanzado en carrito'
                       : 'Agregar al Carrito'}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => toggleWishlist(product)}
-                  aria-label="Favorito"
-                  className="flex h-12 w-12 items-center justify-center rounded-full border border-neutral-200 bg-white text-[#B81D13] transition hover:bg-[#F4F1EC]"
-                >
-                  <Heart className={`h-5 w-5 ${liked ? 'fill-[#B81D13]' : ''}`} />
                 </button>
               </div>
 
@@ -238,11 +238,11 @@ export function ProductDetailPage() {
 
         {/* Relacionados */}
         {related.length > 0 && (
-          <section className="mt-14">
-            <h2 className="mb-6 font-display text-2xl font-bold text-[#2E5339] sm:text-3xl">
+          <section className="mt-12 sm:mt-14">
+            <h2 className="mb-5 font-display text-2xl font-bold text-[#2E5339] sm:mb-6 sm:text-3xl">
               También te puede encantar
             </h2>
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
               {related.map((item) => (
                 <ProductCard key={item.id} product={item} />
               ))}
