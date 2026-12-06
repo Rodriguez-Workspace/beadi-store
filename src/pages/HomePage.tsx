@@ -2,7 +2,6 @@ import {
   ArrowDown,
   ArrowLeft,
   ArrowRight,
-  Flame,
   Gift,
   Search,
   SlidersHorizontal,
@@ -220,24 +219,11 @@ export function HomePage() {
 
             <a
               href="#catalogo"
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#B81D13] px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow transition hover:bg-[#8E150D] sm:flex-none sm:px-5"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#B81D13] px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow transition hover:bg-[#8E150D] sm:w-auto"
             >
               Ver Catálogo ({allProducts.length})
               <ArrowDown className="h-3.5 w-3.5" />
             </a>
-
-            <button
-              type="button"
-              onClick={() => {
-                setOnlyOnSale(true);
-                setSelectedCollection('all');
-                scrollToCatalog();
-              }}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#2E5339] px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow transition hover:bg-[#1F3B28] sm:flex-none"
-            >
-              <Flame className="h-3.5 w-3.5 text-[#F4A968]" />
-              Ofertas
-            </button>
           </div>
         </div>
       </section>
@@ -435,7 +421,7 @@ export function HomePage() {
       </section>
 
       {/* 4. ENCUENTRA EL REGALO PERFECTO + SUGERENCIAS CURADAS */}
-      <section id="regalos" className="scroll-mt-20 bg-[#F4F1EC] py-12 sm:py-14">
+      <section id="regalos" className="scroll-mt-20 bg-[#F4F1EC] py-12 pb-20 sm:py-14 sm:pb-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="relative overflow-hidden rounded-[32px] bg-[#B81D13] px-5 pt-10 pb-8 text-white shadow-2xl sm:px-8">
             <div
@@ -554,50 +540,6 @@ export function HomePage() {
                   ))}
                 </div>
               )}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 5. OFERTAS NAVIDEÑAS EXCLUSIVAS */}
-      <section className="bg-[#F4F1EC] pb-20">
-        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 sm:px-6 md:grid-cols-2">
-          <div className="overflow-hidden rounded-[28px] shadow-xl">
-            <img
-              src={resolveAssetUrl('/uploads/seed/holiday-deals.jpg')}
-              alt="Cajas navideñas y adornos Hama Beads beadi"
-              className="h-full w-full object-cover"
-            />
-          </div>
-
-          <div className="md:pl-6">
-            <span className="inline-block rounded-full bg-[#B81D13]/10 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-[#B81D13]">
-              Temporada Navideña
-            </span>
-            <h2 className="mt-3 font-display text-4xl font-bold leading-tight text-[#B81D13]">
-              {settings.promo_title}
-            </h2>
-            <p className="mt-3 text-base leading-relaxed text-neutral-700">
-              {settings.promo_description}
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setOnlyOnSale(true);
-                  setSelectedCollection('all');
-                  scrollToCatalog();
-                }}
-                className="rounded-full bg-[#B81D13] px-7 py-3 text-sm font-bold text-white shadow-md transition hover:bg-[#9E190E]"
-              >
-                Filtrar Ofertas en Catálogo
-              </button>
-              <Link
-                to="/tienda?productType=DIY_KIT"
-                className="rounded-full border-2 border-[#2E5339] px-6 py-3 text-sm font-bold text-[#2E5339] transition hover:bg-[#2E5339] hover:text-white"
-              >
-                Explorar Kits DIY
-              </Link>
             </div>
           </div>
         </div>

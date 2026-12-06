@@ -1,7 +1,6 @@
 import { MessageCircle, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useStore } from '../context/StoreContext';
-import { ADMIN_URL } from '../lib/api';
 import { buildDirectWhatsappUrl } from '../lib/format';
 
 export function Footer() {
@@ -50,13 +49,8 @@ export function Footer() {
               </a>
             </li>
             <li>
-              <Link to="/tienda?onSale=true" className="hover:text-white">
-                Ofertas de Temporada
-              </Link>
-            </li>
-            <li>
-              <a href={ADMIN_URL} target="_blank" rel="noreferrer" className="hover:text-white">
-                Panel Administrador
+              <a href="/#regalos" className="hover:text-white">
+                Buscador de Regalos
               </a>
             </li>
           </ul>

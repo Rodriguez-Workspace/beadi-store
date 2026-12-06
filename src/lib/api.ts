@@ -1,7 +1,6 @@
 import type { Collection, OrderResponse, Product, StoreSettings } from '../types';
 
 export const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:4000').replace(/\/$/, '');
-export const ADMIN_URL = (import.meta.env.VITE_ADMIN_URL || 'http://localhost:3001').replace(/\/$/, '');
 
 export function resolveAssetUrl(url: string): string {
   if (!url) return '';

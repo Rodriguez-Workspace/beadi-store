@@ -61,12 +61,6 @@ export function Navbar() {
           >
             Más Vendidos
           </a>
-          <Link
-            to="/tienda?onSale=true"
-            className="text-sm font-semibold text-white/95 transition hover:text-[#F4A968]"
-          >
-            Ofertas
-          </Link>
           <a
             href="/#regalos"
             className="text-sm font-semibold text-white/95 transition hover:text-[#F4A968]"
@@ -153,13 +147,6 @@ export function Navbar() {
             >
               Más Vendidos
             </a>
-            <Link
-              to="/tienda?onSale=true"
-              onClick={() => setMobileOpen(false)}
-              className="text-sm font-semibold text-white"
-            >
-              Ofertas Navideñas
-            </Link>
             <a
               href="/#regalos"
               onClick={() => setMobileOpen(false)}
