@@ -567,7 +567,7 @@ export function HomePage() {
 
             <div className="snow-dots-bg mt-8 rounded-[24px] bg-[#2E5339] p-5 sm:p-6">
               <h3 className="mb-5 text-center font-display text-2xl font-bold text-white">
-                Sugerencias Curadas para Ti
+                Sugerencias para Ti
               </h3>
 
               {giftResults.length === 0 ? (
