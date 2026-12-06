@@ -1,0 +1,236 @@
+import { ArrowLeft, Heart, MessageCircle, Minus, Plus, Ruler, ShoppingBag, Sparkles } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { ProductCard } from '../components/ProductCard';
+import { useStore } from '../context/StoreContext';
+import { fetchProductBySlug, resolveAssetUrl } from '../lib/api';
+import {
+  audienceLabel,
+  beadSizeLabel,
+  buildDirectWhatsappUrl,
+  formatPEN,
+  productTypeLabel,
+} from '../lib/format';
+import type { Product } from '../types';
+
+export function ProductDetailPage() {
+  const { slug } = useParams<{ slug: string }>();
+  const { addToCart, toggleWishlist, isWishlisted, settings } = useStore();
+  const [product, setProduct] = useState<Product | null>(null);
+  const [related, setRelated] = useState<Product[]>([]);
+  const [quantity, setQuantity] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!slug) return;
+    setLoading(true);
+    setError('');
+    setQuantity(1);
+    fetchProductBySlug(slug)
+      .then((res) => {
+        setProduct(res.product);
+        setRelated(res.related);
+      })
+      .catch((err) => setError(err.message || 'Producto no encontrado.'))
+      .finally(() => setLoading(false));
+  }, [slug]);
+
+  if (loading) {
+    return (
+      <div className="mx-auto max-w-6xl px-4 py-16">
+        <div className="h-96 animate-pulse rounded-3xl bg-white" />
+      </div>
+    );
+  }
+
+  if (error || !product) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-20 text-center">
+        <h1 className="font-display text-3xl text-[#B81D13]">Producto no encontrado</h1>
+        <p className="mt-2 text-sm text-neutral-600">{error}</p>
+        <Link
+          to="/tienda"
+          className="mt-6 inline-block rounded-full bg-[#2E5339] px-6 py-3 text-sm font-bold text-white"
+        >
+          Volver al catálogo
+        </Link>
+      </div>
+    );
+  }
+
+  const liked = isWishlisted(product.id);
+  const outOfStock = product.stock <= 0;
+
+  const directWhatsappUrl = buildDirectWhatsappUrl(
+    settings.whatsapp_number,
+    `¡Hola ${settings.store_name}! Me interesa pedir ${quantity}x "${product.name}" (${beadSizeLabel(product.beadSize)}) por ${formatPEN(product.finalPrice * quantity, settings.currency_symbol)}.`
+  );
+
+  return (
+    <div className="bg-[#F4F1EC] py-10">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <Link
+          to="/tienda"
+          className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-[#2E5339] hover:text-[#B81D13]"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Volver al catálogo
+        </Link>
+
+        <div className="grid gap-8 rounded-[32px] bg-white p-6 shadow-lg md:grid-cols-2 md:p-10">
+          {/* Imagen en marco navideño */}
+          <div className="relative aspect-square overflow-hidden rounded-[24px] bg-gradient-to-b from-[#CA2B1B] to-[#9E180D]">
+            {product.discountPercent > 0 && (
+              <span className="absolute top-4 left-4 z-10 rounded-full bg-white px-3 py-1 text-xs font-extrabold text-[#2E5339] shadow">
+                {product.discountPercent}% OFF
+              </span>
+            )}
+            <img
+              src={resolveAssetUrl(product.imageUrl)}
+              alt={product.name}
+              className="h-full w-full object-cover"
+            />
+          </div>
+
+          {/* Info */}
+          <div className="flex flex-col justify-between">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full bg-[#2E5339]/10 px-3 py-1 text-xs font-bold text-[#2E5339]">
+                  {product.collectionName}
+                </span>
+                <span className="rounded-full bg-[#F4A968]/25 px-3 py-1 text-xs font-bold text-[#8E170D]">
+                  {productTypeLabel(product.productType)}
+                </span>
+              </div>
+
+              <h1 className="mt-3 font-display text-3xl font-bold text-[#1E2421] sm:text-4xl">
+                {product.name}
+              </h1>
+
+              <div className="mt-4 flex items-baseline gap-3">
+                <span className="text-3xl font-extrabold text-[#B81D13]">
+                  {formatPEN(product.finalPrice, settings.currency_symbol)}
+                </span>
+                {product.discountPercent > 0 && (
+                  <span className="text-lg font-medium text-neutral-400 line-through">
+                    {formatPEN(product.price, settings.currency_symbol)}
+                  </span>
+                )}
+              </div>
+
+              <p className="mt-4 text-sm leading-relaxed text-neutral-700">{product.description}</p>
+
+              {/* Especificaciones Hama Beads */}
+              <div className="mt-6 grid grid-cols-2 gap-3 rounded-2xl bg-[#F4F1EC] p-4 text-xs">
+                <div>
+                  <span className="block font-semibold text-neutral-500">Tamaño de cuenta</span>
+                  <span className="font-bold text-[#1E2421]">
+                    Hama {beadSizeLabel(product.beadSize)}
+                  </span>
+                </div>
+                <div>
+                  <span className="block font-semibold text-neutral-500">Ideal para</span>
+                  <span className="font-bold text-[#1E2421]">
+                    {audienceLabel(product.giftAudience)}
+                  </span>
+                </div>
+                {product.dimensions && (
+                  <div>
+                    <span className="flex items-center gap-1 font-semibold text-neutral-500">
+                      <Ruler className="h-3.5 w-3.5" /> Dimensiones
+                    </span>
+                    <span className="font-bold text-[#1E2421]">{product.dimensions}</span>
+                  </div>
+                )}
+                <div>
+                  <span className="flex items-center gap-1 font-semibold text-neutral-500">
+                    <Sparkles className="h-3.5 w-3.5" /> Disponibilidad
+                  </span>
+                  <span
+                    className={`font-bold ${
+                      outOfStock ? 'text-[#B81D13]' : 'text-[#2E5339]'
+                    }`}
+                  >
+                    {outOfStock ? 'Agotado' : `${product.stock} unidad(es)`}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Acciones */}
+            <div className="mt-8 space-y-3">
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2 rounded-full border border-neutral-200 bg-[#F4F1EC] px-3 py-2">
+                  <button
+                    type="button"
+                    disabled={quantity <= 1}
+                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                    className="flex h-7 w-7 items-center justify-center rounded-full bg-white shadow-xs disabled:opacity-40"
+                  >
+                    <Minus className="h-3.5 w-3.5" />
+                  </button>
+                  <span className="w-8 text-center text-sm font-bold">{quantity}</span>
+                  <button
+                    type="button"
+                    disabled={outOfStock || quantity >= product.stock}
+                    onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))}
+                    className="flex h-7 w-7 items-center justify-center rounded-full bg-white shadow-xs disabled:opacity-40"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  disabled={outOfStock}
+                  onClick={() => addToCart(product, quantity)}
+                  className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#B81D13] px-6 py-3.5 text-sm font-bold text-white shadow-md transition hover:bg-[#9E190E] disabled:bg-neutral-300"
+                >
+                  <ShoppingBag className="h-4 w-4" />
+                  {outOfStock ? 'Sin stock' : 'Agregar al Carrito'}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => toggleWishlist(product)}
+                  aria-label="Favorito"
+                  className="flex h-12 w-12 items-center justify-center rounded-full border border-neutral-200 bg-white text-[#B81D13] transition hover:bg-[#F4F1EC]"
+                >
+                  <Heart className={`h-5 w-5 ${liked ? 'fill-[#B81D13]' : ''}`} />
+                </button>
+              </div>
+
+              {!outOfStock && (
+                <a
+                  href={directWhatsappUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-3.5 text-sm font-extrabold text-white shadow transition hover:bg-[#1EB956]"
+                >
+                  <MessageCircle className="h-5 w-5" />
+                  Consultar o pedir este diseño por WhatsApp
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Relacionados */}
+        {related.length > 0 && (
+          <section className="mt-14">
+            <h2 className="mb-6 font-display text-2xl font-bold text-[#2E5339] sm:text-3xl">
+              También te puede encantar
+            </h2>
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {related.map((item) => (
+                <ProductCard key={item.id} product={item} />
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+    </div>
+  );
+}
