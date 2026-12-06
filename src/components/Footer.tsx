@@ -64,7 +64,7 @@ export function Footer() {
             className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#25D366] px-5 py-2.5 text-sm font-bold text-white shadow transition hover:bg-[#1EB956]"
           >
             <MessageCircle className="h-4 w-4" />
-            WhatsApp {settings.whatsapp_display}
+            Escribir por WhatsApp
           </a>
         </div>
       </div>

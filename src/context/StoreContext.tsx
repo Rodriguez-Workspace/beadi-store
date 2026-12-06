@@ -1,5 +1,13 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { fetchPublicSettings, validateCart } from '../lib/api';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { API_URL, fetchPublicSettings, validateCart } from '../lib/api';
 import { ECOMMERCE_LIMITS } from '../lib/validation';
 import type { CartItem, Product, StoreSettings } from '../types';
 
@@ -58,6 +66,7 @@ interface StoreContextValue {
   cart: CartItem[];
   wishlist: Product[];
   settings: StoreSettings;
+  catalogVersion: number;
   isCartOpen: boolean;
   isWishlistOpen: boolean;
   isSearchOpen: boolean;
@@ -102,17 +111,83 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   });
 
   const [settings, setSettings] = useState<StoreSettings>(DEFAULT_SETTINGS);
+  const [catalogVersion, setCatalogVersion] = useState(0);
   const [isCartOpen, setCartOpen] = useState(false);
   const [isWishlistOpen, setWishlistOpen] = useState(false);
   const [isSearchOpen, setSearchOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [cartWarnings, setCartWarnings] = useState<string[]>([]);
 
+  const cartRef = useRef<CartItem[]>(cart);
+  cartRef.current = cart;
+
+  const syncCartWithServer = useCallback(async (): Promise<string[]> => {
+    const currentCart = cartRef.current;
+    if (currentCart.length === 0) {
+      setCartWarnings([]);
+      return [];
+    }
+
+    try {
+      const res = await validateCart(
+        currentCart.map((item) => ({ productId: item.product.id, quantity: item.quantity }))
+      );
+
+      setCart(
+        res.items.map((entry) => ({
+          product: entry.product,
+          quantity: entry.validQuantity,
+        }))
+      );
+      setCartWarnings(res.warnings);
+      return res.warnings;
+    } catch {
+      return [];
+    }
+  }, []);
+
   useEffect(() => {
     fetchPublicSettings()
       .then((s) => setSettings(s))
       .catch(() => {});
   }, []);
+
+  // Actualización en vivo mediante SSE sin recargar la página
+  useEffect(() => {
+    let source: EventSource | null = null;
+
+    if (typeof EventSource !== 'undefined') {
+      source = new EventSource(`${API_URL}/api/events`);
+
+      const handleCatalogChange = () => {
+        setCatalogVersion((v) => v + 1);
+        void syncCartWithServer();
+      };
+
+      const handleSettingsChange = () => {
+        fetchPublicSettings()
+          .then((s) => setSettings(s))
+          .catch(() => {});
+      };
+
+      source.addEventListener('products', handleCatalogChange);
+      source.addEventListener('collections', handleCatalogChange);
+      source.addEventListener('settings', handleSettingsChange);
+    }
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        setCatalogVersion((v) => v + 1);
+        void syncCartWithServer();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      source?.close();
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [syncCartWithServer]);
 
   useEffect(() => {
     try {
@@ -246,30 +321,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const clearCartWarnings = useCallback(() => setCartWarnings([]), []);
 
-  const syncCartWithServer = useCallback(async (): Promise<string[]> => {
-    if (cart.length === 0) {
-      setCartWarnings([]);
-      return [];
-    }
-
-    try {
-      const res = await validateCart(
-        cart.map((item) => ({ productId: item.product.id, quantity: item.quantity }))
-      );
-
-      setCart(
-        res.items.map((entry) => ({
-          product: entry.product,
-          quantity: entry.validQuantity,
-        }))
-      );
-      setCartWarnings(res.warnings);
-      return res.warnings;
-    } catch {
-      return [];
-    }
-  }, [cart]);
-
   const toggleWishlist = useCallback(
     (product: Product) => {
       setWishlist((prev) => {
@@ -308,6 +359,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         cart,
         wishlist,
         settings,
+        catalogVersion,
         isCartOpen,
         isWishlistOpen,
         isSearchOpen,

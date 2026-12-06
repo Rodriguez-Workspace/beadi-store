@@ -8,7 +8,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ProductCard } from '../components/ProductCard';
 import { SnowOverlay } from '../components/SnowOverlay';
@@ -17,7 +17,8 @@ import { fetchCollections, fetchProducts, resolveAssetUrl } from '../lib/api';
 import type { Collection, Product } from '../types';
 
 export function HomePage() {
-  const { settings } = useStore();
+  const { settings, catalogVersion } = useStore();
+  const hasLoadedRef = useRef(false);
   const [searchParams] = useSearchParams();
   const [allProducts, setAllProducts] = useState<Product[]>([]);
   const [collections, setCollections] = useState<Collection[]>([]);
@@ -51,15 +52,41 @@ export function HomePage() {
   const [searchingGifts, setSearchingGifts] = useState(false);
 
   useEffect(() => {
-    Promise.all([fetchProducts(), fetchCollections()])
-      .then(([products, cols]) => {
+    if (!hasLoadedRef.current) {
+      setLoading(true);
+    }
+
+    let minPrice = '';
+    let maxPrice = '';
+    if (budget === 'UNDER_20') maxPrice = '20';
+    else if (budget === '20_45') {
+      minPrice = '20';
+      maxPrice = '45';
+    } else if (budget === 'OVER_45') {
+      minPrice = '45';
+    }
+
+    Promise.all([
+      fetchProducts(),
+      fetchCollections(),
+      hasLoadedRef.current
+        ? fetchProducts({ audience, productType: giftType, beadSize: giftSize, minPrice, maxPrice })
+        : Promise.resolve(null),
+    ])
+      .then(([products, cols, refreshedGifts]) => {
         setAllProducts(products);
         setCollections(cols);
-        setGiftResults(products.filter((p) => p.isFeatured).slice(0, 4));
+        if (refreshedGifts) {
+          setGiftResults(refreshedGifts.slice(0, 4));
+        } else {
+          setGiftResults(products.filter((p) => p.isFeatured).slice(0, 4));
+        }
+        hasLoadedRef.current = true;
       })
       .catch((err) => console.error('Error cargando tienda:', err))
       .finally(() => setLoading(false));
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [catalogVersion]);
 
   const bestSellers = useMemo(
     () => allProducts.filter((p) => p.isBestSeller),

@@ -208,7 +208,7 @@ export function CartDrawer() {
               Pedir por WhatsApp
             </Link>
             <p className="mt-2 text-center text-[11px] text-neutral-500">
-              Te llevaremos a WhatsApp ({settings.whatsapp_display}) con el resumen listo.
+              Te llevaremos a WhatsApp con el resumen listo.
             </p>
           </div>
         )}

@@ -1,5 +1,5 @@
 import { ArrowLeft, Heart, MessageCircle, Minus, Plus, Ruler, ShoppingBag, Sparkles } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ProductCard } from '../components/ProductCard';
 import { useStore } from '../context/StoreContext';
@@ -16,7 +16,9 @@ import type { Product } from '../types';
 
 export function ProductDetailPage() {
   const { slug } = useParams<{ slug: string }>();
-  const { cart, cartCount, addToCart, toggleWishlist, isWishlisted, settings } = useStore();
+  const { cart, cartCount, catalogVersion, addToCart, toggleWishlist, isWishlisted, settings } =
+    useStore();
+  const lastSlugRef = useRef<string | undefined>(undefined);
   const [product, setProduct] = useState<Product | null>(null);
   const [related, setRelated] = useState<Product[]>([]);
   const [quantity, setQuantity] = useState(1);
@@ -25,17 +27,28 @@ export function ProductDetailPage() {
 
   useEffect(() => {
     if (!slug) return;
-    setLoading(true);
-    setError('');
-    setQuantity(1);
+    const isSlugChange = lastSlugRef.current !== slug;
+    lastSlugRef.current = slug;
+
+    if (isSlugChange) {
+      setLoading(true);
+      setError('');
+      setQuantity(1);
+    }
+
     fetchProductBySlug(slug)
       .then((res) => {
         setProduct(res.product);
         setRelated(res.related);
+        setError('');
       })
-      .catch((err) => setError(err.message || 'Producto no encontrado.'))
+      .catch((err) => {
+        setProduct(null);
+        setRelated([]);
+        setError(err.message || 'Producto no encontrado.');
+      })
       .finally(() => setLoading(false));
-  }, [slug]);
+  }, [slug, catalogVersion]);
 
   if (loading) {
     return (

@@ -48,6 +48,12 @@ export function CheckoutPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  useEffect(() => {
+    if (confirmed) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+    }
+  }, [confirmed]);
+
   const belowMinimum = cartTotal < ECOMMERCE_LIMITS.MIN_ORDER_TOTAL_PEN;
   const aboveMaximum = cartTotal > ECOMMERCE_LIMITS.MAX_ORDER_TOTAL_PEN;
   const exceedsUnits = cartCount > ECOMMERCE_LIMITS.MAX_TOTAL_UNITS_PER_ORDER;
@@ -66,19 +72,23 @@ export function CheckoutPage() {
     setFieldErrors(validation);
     if (Object.keys(validation).length > 0) {
       setError('Revisa los campos marcados antes de continuar.');
+      window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
       return;
     }
 
     if (belowMinimum) {
       setError(`El monto mínimo de compra es S/ ${ECOMMERCE_LIMITS.MIN_ORDER_TOTAL_PEN.toFixed(2)}.`);
+      window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
       return;
     }
     if (aboveMaximum) {
       setError(`El monto máximo por pedido web es S/ ${ECOMMERCE_LIMITS.MAX_ORDER_TOTAL_PEN.toFixed(2)}.`);
+      window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
       return;
     }
     if (exceedsUnits) {
       setError(`El máximo permitido es ${ECOMMERCE_LIMITS.MAX_TOTAL_UNITS_PER_ORDER} unidades por pedido.`);
+      window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
       return;
     }
 
@@ -97,6 +107,7 @@ export function CheckoutPage() {
       window.open(response.whatsappUrl, '_blank', 'noopener,noreferrer');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo procesar tu pedido.');
+      window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
       await syncCartWithServer();
     } finally {
       setSubmitting(false);
@@ -126,7 +137,7 @@ export function CheckoutPage() {
             </h1>
             <p className="mt-2 text-sm text-neutral-600">
               Si no se abrió WhatsApp automáticamente, haz clic en el botón verde para enviarnos tu
-              pedido al <strong>{settings.whatsapp_display}</strong>.
+              pedido.
             </p>
           </div>
 
@@ -347,11 +358,6 @@ export function CheckoutPage() {
               <MessageCircle className="h-5 w-5" />
               {submitting ? 'Generando resumen...' : 'Confirmar y enviar por WhatsApp'}
             </button>
-
-            <p className="text-center text-xs text-neutral-500">
-              Se enviará el detalle a <strong>{settings.whatsapp_display}</strong> para coordinar
-              pago y entrega.
-            </p>
           </form>
 
           {/* Resumen */}
