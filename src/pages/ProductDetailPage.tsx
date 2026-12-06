@@ -11,11 +11,12 @@ import {
   formatPEN,
   productTypeLabel,
 } from '../lib/format';
+import { ECOMMERCE_LIMITS } from '../lib/validation';
 import type { Product } from '../types';
 
 export function ProductDetailPage() {
   const { slug } = useParams<{ slug: string }>();
-  const { addToCart, toggleWishlist, isWishlisted, settings } = useStore();
+  const { cart, cartCount, addToCart, toggleWishlist, isWishlisted, settings } = useStore();
   const [product, setProduct] = useState<Product | null>(null);
   const [related, setRelated] = useState<Product[]>([]);
   const [quantity, setQuantity] = useState(1);
@@ -61,10 +62,17 @@ export function ProductDetailPage() {
 
   const liked = isWishlisted(product.id);
   const outOfStock = product.stock <= 0;
+  const inCartQty = cart.find((c) => c.product.id === product.id)?.quantity || 0;
+  const maxPerProduct = Math.min(product.stock, ECOMMERCE_LIMITS.MAX_QTY_PER_ITEM);
+  const remainingForProduct = Math.max(0, maxPerProduct - inCartQty);
+  const remainingOrderUnits = Math.max(0, ECOMMERCE_LIMITS.MAX_TOTAL_UNITS_PER_ORDER - cartCount);
+  const maxAddable = Math.min(remainingForProduct, remainingOrderUnits);
+
+  const safeQty = outOfStock || maxAddable === 0 ? 1 : Math.min(quantity, maxAddable);
 
   const directWhatsappUrl = buildDirectWhatsappUrl(
     settings.whatsapp_number,
-    `¡Hola ${settings.store_name}! Me interesa pedir ${quantity}x "${product.name}" (${beadSizeLabel(product.beadSize)}) por ${formatPEN(product.finalPrice * quantity, settings.currency_symbol)}.`
+    `¡Hola ${settings.store_name}! Me interesa pedir ${safeQty}x "${product.name}" (${beadSizeLabel(product.beadSize)}) por ${formatPEN(product.finalPrice * safeQty, settings.currency_symbol)}.`
   );
 
   return (
@@ -165,17 +173,17 @@ export function ProductDetailPage() {
                 <div className="flex items-center gap-2 rounded-full border border-neutral-200 bg-[#F4F1EC] px-3 py-2">
                   <button
                     type="button"
-                    disabled={quantity <= 1}
+                    disabled={safeQty <= 1}
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                     className="flex h-7 w-7 items-center justify-center rounded-full bg-white shadow-xs disabled:opacity-40"
                   >
                     <Minus className="h-3.5 w-3.5" />
                   </button>
-                  <span className="w-8 text-center text-sm font-bold">{quantity}</span>
+                  <span className="w-8 text-center text-sm font-bold">{safeQty}</span>
                   <button
                     type="button"
-                    disabled={outOfStock || quantity >= product.stock}
-                    onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))}
+                    disabled={outOfStock || safeQty >= maxAddable}
+                    onClick={() => setQuantity((q) => Math.min(maxAddable, q + 1))}
                     className="flex h-7 w-7 items-center justify-center rounded-full bg-white shadow-xs disabled:opacity-40"
                   >
                     <Plus className="h-3.5 w-3.5" />
@@ -184,12 +192,16 @@ export function ProductDetailPage() {
 
                 <button
                   type="button"
-                  disabled={outOfStock}
-                  onClick={() => addToCart(product, quantity)}
+                  disabled={outOfStock || maxAddable <= 0}
+                  onClick={() => addToCart(product, safeQty)}
                   className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#B81D13] px-6 py-3.5 text-sm font-bold text-white shadow-md transition hover:bg-[#9E190E] disabled:bg-neutral-300"
                 >
                   <ShoppingBag className="h-4 w-4" />
-                  {outOfStock ? 'Sin stock' : 'Agregar al Carrito'}
+                  {outOfStock
+                    ? 'Sin stock'
+                    : maxAddable <= 0
+                      ? 'Tope alcanzado en carrito'
+                      : 'Agregar al Carrito'}
                 </button>
 
                 <button
@@ -201,6 +213,13 @@ export function ProductDetailPage() {
                   <Heart className={`h-5 w-5 ${liked ? 'fill-[#B81D13]' : ''}`} />
                 </button>
               </div>
+
+              {!outOfStock && (
+                <p className="text-xs text-neutral-500">
+                  Máximo {ECOMMERCE_LIMITS.MAX_QTY_PER_ITEM} unidades por producto (stock actual:{' '}
+                  {product.stock}).{inCartQty > 0 ? ` Ya tienes ${inCartQty} en tu carrito.` : ''}
+                </p>
+              )}
 
               {!outOfStock && (
                 <a

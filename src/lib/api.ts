@@ -73,6 +73,27 @@ export function fetchProductBySlug(
   return request<{ product: Product; related: Product[] }>(`/api/products/${encodeURIComponent(slug)}`);
 }
 
+export interface CartValidationResponse {
+  valid: boolean;
+  warnings: string[];
+  items: Array<{
+    product: Product;
+    requestedQuantity: number;
+    validQuantity: number;
+  }>;
+  totalUnits: number;
+  total: number;
+}
+
+export function validateCart(
+  items: Array<{ productId: number; quantity: number }>
+): Promise<CartValidationResponse> {
+  return request<CartValidationResponse>('/api/cart/validate', {
+    method: 'POST',
+    body: JSON.stringify({ items }),
+  });
+}
+
 export function createOrder(payload: {
   customerName: string;
   customerPhone?: string;

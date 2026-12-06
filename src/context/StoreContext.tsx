@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { fetchPublicSettings } from '../lib/api';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { fetchPublicSettings, validateCart } from '../lib/api';
+import { ECOMMERCE_LIMITS } from '../lib/validation';
 import type { CartItem, Product, StoreSettings } from '../types';
 
 const CART_KEY = 'beadi_cart_v1';
@@ -18,6 +19,41 @@ const DEFAULT_SETTINGS: StoreSettings = {
     'Combos, adornos de árbol y kits DIY en Hama Beads con precios especiales de temporada para sorprender en esta Navidad.',
 };
 
+function sanitizeInitialCart(rawList: unknown): CartItem[] {
+  if (!Array.isArray(rawList)) return [];
+  const cleaned: CartItem[] = [];
+  let totalUnits = 0;
+
+  for (const entry of rawList) {
+    if (!entry || typeof entry !== 'object') continue;
+    const item = entry as Partial<CartItem>;
+    if (
+      !item.product ||
+      typeof item.product.id !== 'number' ||
+      typeof item.product.stock !== 'number' ||
+      item.product.stock <= 0
+    ) {
+      continue;
+    }
+
+    const rawQty = Number(item.quantity);
+    if (!Number.isInteger(rawQty) || rawQty < 1) continue;
+
+    if (cleaned.length >= ECOMMERCE_LIMITS.MAX_CART_DISTINCT_ITEMS) break;
+
+    const maxProduct = Math.min(item.product.stock, ECOMMERCE_LIMITS.MAX_QTY_PER_ITEM);
+    const remaining = ECOMMERCE_LIMITS.MAX_TOTAL_UNITS_PER_ORDER - totalUnits;
+    const safeQty = Math.min(rawQty, maxProduct, remaining);
+
+    if (safeQty <= 0) continue;
+
+    cleaned.push({ product: item.product, quantity: safeQty });
+    totalUnits += safeQty;
+  }
+
+  return cleaned;
+}
+
 interface StoreContextValue {
   cart: CartItem[];
   wishlist: Product[];
@@ -26,6 +62,7 @@ interface StoreContextValue {
   isWishlistOpen: boolean;
   isSearchOpen: boolean;
   toast: string | null;
+  cartWarnings: string[];
   setCartOpen: (open: boolean) => void;
   setWishlistOpen: (open: boolean) => void;
   setSearchOpen: (open: boolean) => void;
@@ -33,6 +70,8 @@ interface StoreContextValue {
   updateQuantity: (productId: number, quantity: number) => void;
   removeFromCart: (productId: number) => void;
   clearCart: () => void;
+  syncCartWithServer: () => Promise<string[]>;
+  clearCartWarnings: () => void;
   toggleWishlist: (product: Product) => void;
   isWishlisted: (productId: number) => boolean;
   cartCount: number;
@@ -47,7 +86,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>(() => {
     try {
       const raw = localStorage.getItem(CART_KEY);
-      return raw ? (JSON.parse(raw) as CartItem[]) : [];
+      return raw ? sanitizeInitialCart(JSON.parse(raw)) : [];
     } catch {
       return [];
     }
@@ -67,6 +106,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [isWishlistOpen, setWishlistOpen] = useState(false);
   const [isSearchOpen, setSearchOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [cartWarnings, setCartWarnings] = useState<string[]>([]);
 
   useEffect(() => {
     fetchPublicSettings()
@@ -90,65 +130,165 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }
   }, [wishlist]);
 
-  const showToast = (msg: string) => {
+  const showToast = useCallback((msg: string) => {
     setToast(msg);
     window.setTimeout(() => {
       setToast((prev) => (prev === msg ? null : prev));
-    }, 2400);
-  };
+    }, 2600);
+  }, []);
 
-  const addToCart = (product: Product, quantity = 1) => {
-    if (product.stock <= 0) {
-      showToast('Producto sin stock por el momento');
-      return;
-    }
-
-    setCart((prev) => {
-      const existing = prev.find((item) => item.product.id === product.id);
-      if (existing) {
-        const nextQty = Math.min(product.stock, existing.quantity + quantity);
-        return prev.map((item) =>
-          item.product.id === product.id ? { product, quantity: nextQty } : item
-        );
+  const addToCart = useCallback(
+    (product: Product, rawQuantity = 1) => {
+      const quantity = Math.floor(Number(rawQuantity));
+      if (!Number.isFinite(quantity) || quantity < 1) {
+        showToast('Ingresa una cantidad válida.');
+        return;
       }
-      return [...prev, { product, quantity: Math.min(product.stock, quantity) }];
-    });
-    showToast(`"${product.name}" agregado al carrito`);
-  };
 
-  const updateQuantity = (productId: number, quantity: number) => {
-    if (quantity <= 0) {
-      removeFromCart(productId);
-      return;
-    }
-    setCart((prev) =>
-      prev.map((item) =>
-        item.product.id === productId
-          ? { ...item, quantity: Math.min(item.product.stock, quantity) }
-          : item
-      )
-    );
-  };
+      if (product.stock <= 0) {
+        showToast('Producto sin stock por el momento');
+        return;
+      }
 
-  const removeFromCart = (productId: number) => {
+      const existing = cart.find((item) => item.product.id === product.id);
+      if (!existing && cart.length >= ECOMMERCE_LIMITS.MAX_CART_DISTINCT_ITEMS) {
+        showToast(`Máximo ${ECOMMERCE_LIMITS.MAX_CART_DISTINCT_ITEMS} productos distintos por pedido.`);
+        return;
+      }
+
+      const totalUnitsNow = cart.reduce((acc, item) => acc + item.quantity, 0);
+      const remainingOrderUnits = ECOMMERCE_LIMITS.MAX_TOTAL_UNITS_PER_ORDER - totalUnitsNow;
+      if (remainingOrderUnits <= 0) {
+        showToast(`Límite máximo de ${ECOMMERCE_LIMITS.MAX_TOTAL_UNITS_PER_ORDER} unidades por pedido alcanzado.`);
+        return;
+      }
+
+      const currentQty = existing ? existing.quantity : 0;
+      const maxForProduct = Math.min(product.stock, ECOMMERCE_LIMITS.MAX_QTY_PER_ITEM);
+      const remainingProductUnits = maxForProduct - currentQty;
+
+      if (remainingProductUnits <= 0) {
+        const reason =
+          product.stock < ECOMMERCE_LIMITS.MAX_QTY_PER_ITEM
+            ? `Solo quedan ${product.stock} unidades disponibles de "${product.name}".`
+            : `Máximo ${ECOMMERCE_LIMITS.MAX_QTY_PER_ITEM} unidades por producto.`;
+        showToast(reason);
+        return;
+      }
+
+      const addable = Math.min(quantity, remainingProductUnits, remainingOrderUnits);
+      const nextQty = currentQty + addable;
+
+      setCart((prev) => {
+        const found = prev.find((item) => item.product.id === product.id);
+        if (found) {
+          return prev.map((item) =>
+            item.product.id === product.id ? { product, quantity: nextQty } : item
+          );
+        }
+        return [...prev, { product, quantity: addable }];
+      });
+
+      if (addable < quantity) {
+        showToast(`Se agregaron ${addable} unidad(es) de "${product.name}" (tope alcanzado).`);
+      } else {
+        showToast(`"${product.name}" agregado al carrito`);
+      }
+    },
+    [cart, showToast]
+  );
+
+  const updateQuantity = useCallback(
+    (productId: number, rawQuantity: number) => {
+      const quantity = Math.floor(Number(rawQuantity));
+      if (!Number.isFinite(quantity)) return;
+
+      if (quantity <= 0) {
+        setCart((prev) => prev.filter((item) => item.product.id !== productId));
+        return;
+      }
+
+      const target = cart.find((item) => item.product.id === productId);
+      if (!target) return;
+
+      const otherUnits = cart
+        .filter((item) => item.product.id !== productId)
+        .reduce((acc, item) => acc + item.quantity, 0);
+      const maxAllowedByOrder = ECOMMERCE_LIMITS.MAX_TOTAL_UNITS_PER_ORDER - otherUnits;
+      const maxAllowedByProduct = Math.min(target.product.stock, ECOMMERCE_LIMITS.MAX_QTY_PER_ITEM);
+      const safeQty = Math.min(quantity, maxAllowedByProduct, maxAllowedByOrder);
+
+      if (safeQty < quantity) {
+        if (quantity > maxAllowedByOrder) {
+          showToast(`Límite máximo de ${ECOMMERCE_LIMITS.MAX_TOTAL_UNITS_PER_ORDER} unidades por pedido.`);
+        } else if (target.product.stock < ECOMMERCE_LIMITS.MAX_QTY_PER_ITEM) {
+          showToast(`Stock disponible: ${target.product.stock} unidad(es).`);
+        } else {
+          showToast(`Máximo ${ECOMMERCE_LIMITS.MAX_QTY_PER_ITEM} unidades por producto.`);
+        }
+      }
+
+      setCart((prev) =>
+        prev.map((item) => (item.product.id === productId ? { ...item, quantity: safeQty } : item))
+      );
+    },
+    [cart, showToast]
+  );
+
+  const removeFromCart = useCallback((productId: number) => {
     setCart((prev) => prev.filter((item) => item.product.id !== productId));
-  };
+  }, []);
 
-  const clearCart = () => setCart([]);
+  const clearCart = useCallback(() => {
+    setCart([]);
+    setCartWarnings([]);
+  }, []);
 
-  const toggleWishlist = (product: Product) => {
-    setWishlist((prev) => {
-      const exists = prev.some((p) => p.id === product.id);
-      if (exists) {
-        showToast(`Quitado de favoritos`);
-        return prev.filter((p) => p.id !== product.id);
-      }
-      showToast(`Guardado en favoritos`);
-      return [product, ...prev];
-    });
-  };
+  const clearCartWarnings = useCallback(() => setCartWarnings([]), []);
 
-  const isWishlisted = (productId: number) => wishlist.some((p) => p.id === productId);
+  const syncCartWithServer = useCallback(async (): Promise<string[]> => {
+    if (cart.length === 0) {
+      setCartWarnings([]);
+      return [];
+    }
+
+    try {
+      const res = await validateCart(
+        cart.map((item) => ({ productId: item.product.id, quantity: item.quantity }))
+      );
+
+      setCart(
+        res.items.map((entry) => ({
+          product: entry.product,
+          quantity: entry.validQuantity,
+        }))
+      );
+      setCartWarnings(res.warnings);
+      return res.warnings;
+    } catch {
+      return [];
+    }
+  }, [cart]);
+
+  const toggleWishlist = useCallback(
+    (product: Product) => {
+      setWishlist((prev) => {
+        const exists = prev.some((p) => p.id === product.id);
+        if (exists) {
+          showToast('Quitado de favoritos');
+          return prev.filter((p) => p.id !== product.id);
+        }
+        showToast('Guardado en favoritos');
+        return [product, ...prev];
+      });
+    },
+    [showToast]
+  );
+
+  const isWishlisted = useCallback(
+    (productId: number) => wishlist.some((p) => p.id === productId),
+    [wishlist]
+  );
 
   const totals = useMemo(() => {
     const cartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
@@ -172,6 +312,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         isWishlistOpen,
         isSearchOpen,
         toast,
+        cartWarnings,
         setCartOpen,
         setWishlistOpen,
         setSearchOpen,
@@ -179,6 +320,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         updateQuantity,
         removeFromCart,
         clearCart,
+        syncCartWithServer,
+        clearCartWarnings,
         toggleWishlist,
         isWishlisted,
         ...totals,

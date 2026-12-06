@@ -1,34 +1,95 @@
-import { CheckCircle2, Copy, ExternalLink, MessageCircle, ShoppingBag } from 'lucide-react';
-import { useState } from 'react';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Copy,
+  ExternalLink,
+  MessageCircle,
+  ShoppingBag,
+} from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useStore } from '../context/StoreContext';
 import { createOrder, resolveAssetUrl } from '../lib/api';
 import { beadSizeLabel, formatPEN } from '../lib/format';
+import {
+  ECOMMERCE_LIMITS,
+  validateCheckoutForm,
+  type CheckoutFieldErrors,
+} from '../lib/validation';
 import type { OrderResponse } from '../types';
 
 export function CheckoutPage() {
-  const { cart, cartSubtotal, cartSavings, cartTotal, clearCart, settings } = useStore();
+  const {
+    cart,
+    cartCount,
+    cartSubtotal,
+    cartSavings,
+    cartTotal,
+    clearCart,
+    syncCartWithServer,
+    cartWarnings,
+    settings,
+  } = useStore();
+
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [shippingAddress, setShippingAddress] = useState('');
   const [notes, setNotes] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<CheckoutFieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [confirmed, setConfirmed] = useState<OrderResponse | null>(null);
   const [copied, setCopied] = useState(false);
 
+  useEffect(() => {
+    if (cart.length > 0) {
+      syncCartWithServer();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const belowMinimum = cartTotal < ECOMMERCE_LIMITS.MIN_ORDER_TOTAL_PEN;
+  const aboveMaximum = cartTotal > ECOMMERCE_LIMITS.MAX_ORDER_TOTAL_PEN;
+  const exceedsUnits = cartCount > ECOMMERCE_LIMITS.MAX_TOTAL_UNITS_PER_ORDER;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (cart.length === 0) return;
+
+    const validation = validateCheckoutForm({
+      customerName,
+      customerPhone,
+      shippingAddress,
+      notes,
+    });
+
+    setFieldErrors(validation);
+    if (Object.keys(validation).length > 0) {
+      setError('Revisa los campos marcados antes de continuar.');
+      return;
+    }
+
+    if (belowMinimum) {
+      setError(`El monto mínimo de compra es S/ ${ECOMMERCE_LIMITS.MIN_ORDER_TOTAL_PEN.toFixed(2)}.`);
+      return;
+    }
+    if (aboveMaximum) {
+      setError(`El monto máximo por pedido web es S/ ${ECOMMERCE_LIMITS.MAX_ORDER_TOTAL_PEN.toFixed(2)}.`);
+      return;
+    }
+    if (exceedsUnits) {
+      setError(`El máximo permitido es ${ECOMMERCE_LIMITS.MAX_TOTAL_UNITS_PER_ORDER} unidades por pedido.`);
+      return;
+    }
 
     setSubmitting(true);
     setError('');
     try {
       const response = await createOrder({
-        customerName,
-        customerPhone,
-        shippingAddress,
-        notes,
+        customerName: customerName.trim(),
+        customerPhone: customerPhone.trim(),
+        shippingAddress: shippingAddress.trim(),
+        notes: notes.trim(),
         items: cart.map((c) => ({ productId: c.product.id, quantity: c.quantity })),
       });
       setConfirmed(response);
@@ -36,6 +97,7 @@ export function CheckoutPage() {
       window.open(response.whatsappUrl, '_blank', 'noopener,noreferrer');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo procesar tu pedido.');
+      await syncCartWithServer();
     } finally {
       setSubmitting(false);
     }
@@ -133,9 +195,24 @@ export function CheckoutPage() {
           Finalizar Pedido por WhatsApp
         </h1>
 
+        {cartWarnings.length > 0 && (
+          <div className="mb-6 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+            <div className="mb-1 flex items-center gap-2 font-bold">
+              <AlertTriangle className="h-4 w-4 text-amber-600" />
+              Actualizamos tu carrito según el stock y límites actuales:
+            </div>
+            <ul className="list-disc space-y-0.5 pl-5 text-xs">
+              {cartWarnings.map((w, i) => (
+                <li key={i}>{w}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         <div className="grid gap-8 lg:grid-cols-5">
           {/* Formulario */}
           <form
+            noValidate
             onSubmit={handleSubmit}
             className="space-y-4 rounded-[28px] bg-white p-6 shadow-md lg:col-span-3 sm:p-8"
           >
@@ -154,13 +231,27 @@ export function CheckoutPage() {
                 Nombre completo *
               </label>
               <input
-                required
                 type="text"
+                maxLength={80}
                 value={customerName}
-                onChange={(e) => setCustomerName(e.target.value)}
+                onChange={(e) => {
+                  setCustomerName(e.target.value);
+                  if (fieldErrors.customerName) {
+                    setFieldErrors((prev) => ({ ...prev, customerName: undefined }));
+                  }
+                }}
                 placeholder="Ej. Valeria Torres"
-                className="w-full rounded-2xl border border-neutral-200 bg-[#F4F1EC] px-4 py-3 text-sm outline-none focus:border-[#B81D13]"
+                className={`w-full rounded-2xl border bg-[#F4F1EC] px-4 py-3 text-sm outline-none ${
+                  fieldErrors.customerName
+                    ? 'border-[#B81D13]'
+                    : 'border-neutral-200 focus:border-[#B81D13]'
+                }`}
               />
+              {fieldErrors.customerName && (
+                <p className="mt-1 text-xs font-semibold text-[#B81D13]">
+                  {fieldErrors.customerName}
+                </p>
+              )}
             </div>
 
             <div>
@@ -169,11 +260,26 @@ export function CheckoutPage() {
               </label>
               <input
                 type="tel"
+                maxLength={24}
                 value={customerPhone}
-                onChange={(e) => setCustomerPhone(e.target.value)}
-                placeholder="Ej. +51 999 888 777"
-                className="w-full rounded-2xl border border-neutral-200 bg-[#F4F1EC] px-4 py-3 text-sm outline-none focus:border-[#B81D13]"
+                onChange={(e) => {
+                  setCustomerPhone(e.target.value);
+                  if (fieldErrors.customerPhone) {
+                    setFieldErrors((prev) => ({ ...prev, customerPhone: undefined }));
+                  }
+                }}
+                placeholder="Ej. +51 987 552 059"
+                className={`w-full rounded-2xl border bg-[#F4F1EC] px-4 py-3 text-sm outline-none ${
+                  fieldErrors.customerPhone
+                    ? 'border-[#B81D13]'
+                    : 'border-neutral-200 focus:border-[#B81D13]'
+                }`}
               />
+              {fieldErrors.customerPhone && (
+                <p className="mt-1 text-xs font-semibold text-[#B81D13]">
+                  {fieldErrors.customerPhone}
+                </p>
+              )}
             </div>
 
             <div>
@@ -182,30 +288,61 @@ export function CheckoutPage() {
               </label>
               <input
                 type="text"
+                maxLength={200}
                 value={shippingAddress}
-                onChange={(e) => setShippingAddress(e.target.value)}
+                onChange={(e) => {
+                  setShippingAddress(e.target.value);
+                  if (fieldErrors.shippingAddress) {
+                    setFieldErrors((prev) => ({ ...prev, shippingAddress: undefined }));
+                  }
+                }}
                 placeholder="Ej. San Borja, Lima o recojo en taller"
-                className="w-full rounded-2xl border border-neutral-200 bg-[#F4F1EC] px-4 py-3 text-sm outline-none focus:border-[#B81D13]"
+                className={`w-full rounded-2xl border bg-[#F4F1EC] px-4 py-3 text-sm outline-none ${
+                  fieldErrors.shippingAddress
+                    ? 'border-[#B81D13]'
+                    : 'border-neutral-200 focus:border-[#B81D13]'
+                }`}
               />
+              {fieldErrors.shippingAddress && (
+                <p className="mt-1 text-xs font-semibold text-[#B81D13]">
+                  {fieldErrors.shippingAddress}
+                </p>
+              )}
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold uppercase text-neutral-600">
-                Notas adicionales (opcional)
-              </label>
+              <div className="mb-1 flex items-center justify-between">
+                <label className="block text-xs font-bold uppercase text-neutral-600">
+                  Notas adicionales (opcional)
+                </label>
+                <span className="text-[11px] text-neutral-400">{notes.length}/300</span>
+              </div>
               <textarea
                 rows={3}
+                maxLength={300}
                 value={notes}
-                onChange={(e) => setNotes(e.target.value)}
+                onChange={(e) => {
+                  setNotes(e.target.value);
+                  if (fieldErrors.notes) {
+                    setFieldErrors((prev) => ({ ...prev, notes: undefined }));
+                  }
+                }}
                 placeholder="Ej. Con argolla de llavero, envolver para regalo..."
-                className="w-full rounded-2xl border border-neutral-200 bg-[#F4F1EC] px-4 py-3 text-sm outline-none focus:border-[#B81D13]"
+                className={`w-full rounded-2xl border bg-[#F4F1EC] px-4 py-3 text-sm outline-none ${
+                  fieldErrors.notes
+                    ? 'border-[#B81D13]'
+                    : 'border-neutral-200 focus:border-[#B81D13]'
+                }`}
               />
+              {fieldErrors.notes && (
+                <p className="mt-1 text-xs font-semibold text-[#B81D13]">{fieldErrors.notes}</p>
+              )}
             </div>
 
             <button
               type="submit"
-              disabled={submitting}
-              className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-4 text-base font-extrabold text-white shadow-lg transition hover:bg-[#1EB956] disabled:opacity-60"
+              disabled={submitting || belowMinimum || aboveMaximum || exceedsUnits}
+              className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-4 text-base font-extrabold text-white shadow-lg transition hover:bg-[#1EB956] disabled:cursor-not-allowed disabled:bg-neutral-300"
             >
               <MessageCircle className="h-5 w-5" />
               {submitting ? 'Generando resumen...' : 'Confirmar y enviar por WhatsApp'}
@@ -219,9 +356,14 @@ export function CheckoutPage() {
 
           {/* Resumen */}
           <div className="h-fit rounded-[28px] bg-white p-6 shadow-md lg:col-span-2">
-            <h2 className="mb-4 font-display text-xl font-bold text-[#2E5339]">
-              2. Resumen del pedido
-            </h2>
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="font-display text-xl font-bold text-[#2E5339]">
+                2. Resumen del pedido
+              </h2>
+              <span className="rounded-full bg-[#F4F1EC] px-2.5 py-1 text-xs font-bold text-neutral-600">
+                {cartCount} / {ECOMMERCE_LIMITS.MAX_TOTAL_UNITS_PER_ORDER} u.
+              </span>
+            </div>
 
             <div className="space-y-3">
               {cart.map(({ product, quantity }) => (
