@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { CartDrawer } from './components/CartDrawer';
+import { FloatingCartBar } from './components/FloatingCartBar';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
 import { SearchModal } from './components/SearchModal';
@@ -25,6 +26,7 @@ export function App() {
             </Routes>
           </main>
           <Footer />
+          <FloatingCartBar />
           <CartDrawer />
           <WishlistDrawer />
           <SearchModal />

@@ -1,100 +1,101 @@
 import { Heart, Menu, Search, ShoppingCart, Sparkles, X } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '../context/StoreContext';
+import { formatPEN } from '../lib/format';
 
 export function Navbar() {
-  const { cartCount, wishlist, setCartOpen, setWishlistOpen, setSearchOpen } = useStore();
+  const { cartCount, cartTotal, wishlist, setCartOpen, setWishlistOpen, setSearchOpen, settings } =
+    useStore();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const location = useLocation();
-  const isHome = location.pathname === '/';
+  const [quickQuery, setQuickQuery] = useState('');
+  const navigate = useNavigate();
 
-  const navLinks = [
-    { label: 'Inicio', to: '/' },
-    { label: 'Tienda', to: '/tienda' },
-    { label: 'Colecciones', to: '/#colecciones' },
-    { label: 'Regalos', to: '/#regalos' },
-    { label: 'Contacto', to: '/#contacto' },
-  ];
+  const handleQuickSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const term = quickQuery.trim();
+    navigate(`/tienda${term ? `?q=${encodeURIComponent(term)}` : ''}`);
+    setMobileOpen(false);
+  };
 
   return (
-    <header
-      className={`${
-        isHome
-          ? 'absolute top-0 left-0 right-0 z-30 bg-transparent'
-          : 'sticky top-0 z-30 bg-[#B81D13] shadow-md'
-      }`}
-    >
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
-        {/* Desktop Links */}
-        <nav className="hidden items-center gap-6 md:flex">
-          {navLinks.map((link) =>
-            link.to.includes('#') ? (
-              <a
-                key={link.label}
-                href={link.to}
-                className="text-sm font-medium text-white/95 transition hover:text-[#F4A968]"
-              >
-                {link.label}
-              </a>
-            ) : (
-              <Link
-                key={link.label}
-                to={link.to}
-                className="text-sm font-medium text-white/95 transition hover:text-[#F4A968]"
-              >
-                {link.label}
-              </Link>
-            )
-          )}
+    <header className="sticky top-0 z-40 bg-[#B81D13]/95 backdrop-blur-md shadow-md">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        {/* Logo beadi */}
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setMobileOpen((v) => !v)}
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white md:hidden"
+            aria-label="Abrir menú"
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+
+          <Link to="/" className="flex items-center gap-2 text-white">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F4A968] text-[#9E190E] shadow">
+              <Sparkles className="h-5 w-5" />
+            </span>
+            <div className="leading-none">
+              <span className="font-display text-2xl font-bold tracking-wider lowercase">
+                {settings.store_name}
+              </span>
+              <span className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#FDE6CE]">
+                Hama Beads
+              </span>
+            </div>
+          </Link>
+        </div>
+
+        {/* Desktop Links orientados a Tienda */}
+        <nav className="hidden items-center gap-5 md:flex">
+          <a
+            href="/#catalogo"
+            className="rounded-full bg-[#F4A968] px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wide text-[#6E120A] shadow-xs transition hover:bg-[#f7b982]"
+          >
+            Catálogo
+          </a>
+          <a
+            href="/#mas-vendidos"
+            className="text-sm font-semibold text-white/95 transition hover:text-[#F4A968]"
+          >
+            Más Vendidos
+          </a>
+          <Link
+            to="/tienda?onSale=true"
+            className="text-sm font-semibold text-white/95 transition hover:text-[#F4A968]"
+          >
+            Ofertas
+          </Link>
+          <a
+            href="/#regalos"
+            className="text-sm font-semibold text-white/95 transition hover:text-[#F4A968]"
+          >
+            Regalos
+          </a>
         </nav>
 
-        {/* Mobile menu button */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen((v) => !v)}
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white md:hidden"
-          aria-label="Abrir menú"
-        >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        {/* Buscador inline desktop + Acciones */}
+        <div className="flex items-center gap-2">
+          <form onSubmit={handleQuickSearch} className="relative hidden lg:block">
+            <Search className="absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-neutral-500" />
+            <input
+              type="text"
+              maxLength={80}
+              value={quickQuery}
+              onChange={(e) => setQuickQuery(e.target.value)}
+              placeholder="Buscar diseño..."
+              className="w-44 rounded-full bg-white/95 py-1.5 pr-3 pl-8 text-xs font-medium text-[#1E2421] outline-none placeholder:text-neutral-500 focus:w-56 transition-all"
+            />
+          </form>
 
-        {/* Logo central beadi */}
-        <Link to="/" className="flex items-center gap-2 text-white">
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F4A968] text-[#9E190E] shadow">
-            <Sparkles className="h-5 w-5" />
-          </span>
-          <div className="leading-none">
-            <span className="font-display text-2xl font-bold tracking-wider lowercase">beadi</span>
-            <span className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#FDE6CE]">
-              Hama Beads
-            </span>
-          </div>
-        </Link>
-
-        {/* Action circles matching reference */}
-        <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F4A968] text-[#8E170D] shadow transition hover:scale-105"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F4A968] text-[#8E170D] shadow transition hover:scale-105 lg:hidden"
             aria-label="Buscar productos"
           >
             <Search className="h-4 w-4 stroke-[2.4]" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setCartOpen(true)}
-            className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[#F4A968] text-[#8E170D] shadow transition hover:scale-105"
-            aria-label="Ver carrito"
-          >
-            <ShoppingCart className="h-4 w-4 stroke-[2.4]" />
-            {cartCount > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#2E5339] px-1 text-[11px] font-bold text-white ring-2 ring-[#B81D13]">
-                {cartCount}
-              </span>
-            )}
           </button>
 
           <button
@@ -110,6 +111,27 @@ export function Navbar() {
               </span>
             )}
           </button>
+
+          <button
+            type="button"
+            onClick={() => setCartOpen(true)}
+            className="relative flex items-center gap-2 rounded-full bg-[#2E5339] px-3 py-1.5 text-white shadow ring-1 ring-white/20 transition hover:bg-[#23412C]"
+            aria-label="Ver carrito"
+          >
+            <ShoppingCart className="h-4 w-4 text-[#F4A968]" />
+            <span className="text-xs font-extrabold">
+              {cartCount > 0 ? (
+                <>
+                  <span className="hidden sm:inline">
+                    {formatPEN(cartTotal, settings.currency_symbol)} ·{' '}
+                  </span>
+                  {cartCount}
+                </>
+              ) : (
+                'Carrito'
+              )}
+            </span>
+          </button>
         </div>
       </div>
 
@@ -117,27 +139,41 @@ export function Navbar() {
       {mobileOpen && (
         <div className="border-t border-white/15 bg-[#9E190E] px-6 py-4 md:hidden">
           <div className="flex flex-col gap-3">
-            {navLinks.map((link) =>
-              link.to.includes('#') ? (
-                <a
-                  key={link.label}
-                  href={link.to}
-                  onClick={() => setMobileOpen(false)}
-                  className="text-sm font-semibold text-white"
-                >
-                  {link.label}
-                </a>
-              ) : (
-                <Link
-                  key={link.label}
-                  to={link.to}
-                  onClick={() => setMobileOpen(false)}
-                  className="text-sm font-semibold text-white"
-                >
-                  {link.label}
-                </Link>
-              )
-            )}
+            <a
+              href="/#catalogo"
+              onClick={() => setMobileOpen(false)}
+              className="text-sm font-extrabold text-[#F4A968]"
+            >
+              Catálogo Completo
+            </a>
+            <a
+              href="/#mas-vendidos"
+              onClick={() => setMobileOpen(false)}
+              className="text-sm font-semibold text-white"
+            >
+              Más Vendidos
+            </a>
+            <Link
+              to="/tienda?onSale=true"
+              onClick={() => setMobileOpen(false)}
+              className="text-sm font-semibold text-white"
+            >
+              Ofertas Navideñas
+            </Link>
+            <a
+              href="/#regalos"
+              onClick={() => setMobileOpen(false)}
+              className="text-sm font-semibold text-white"
+            >
+              Buscador de Regalos
+            </a>
+            <a
+              href="/#contacto"
+              onClick={() => setMobileOpen(false)}
+              className="text-sm font-semibold text-white"
+            >
+              Contacto WhatsApp
+            </a>
           </div>
         </div>
       )}

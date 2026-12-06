@@ -57,22 +57,30 @@ export function CatalogPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F4F1EC] py-10">
+    <div className="min-h-screen bg-[#F4F1EC] py-8 pb-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="mb-8 rounded-[28px] bg-[#2E5339] p-6 text-white shadow-lg sm:p-8">
-          <h1 className="font-display text-3xl font-bold sm:text-4xl">
-            Catálogo Navideño beadi
-          </h1>
-          <p className="mt-1 text-sm text-white/85">
-            Todos nuestros Hama Beads hechos a mano, llaveros, adornos de árbol y kits DIY en Soles
-            (PEN).
-          </p>
+        <div className="mb-6 rounded-[28px] bg-[#2E5339] p-6 text-white shadow-lg sm:p-8">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h1 className="font-display text-3xl font-bold sm:text-4xl">
+                Catálogo Navideño beadi
+              </h1>
+              <p className="mt-1 text-sm text-white/85">
+                Todos nuestros Hama Beads hechos a mano, llaveros, adornos de árbol y kits DIY en
+                Soles (PEN).
+              </p>
+            </div>
+            <span className="rounded-full bg-white/15 px-3.5 py-1 text-xs font-bold text-[#FDE6CE]">
+              {products.length} {products.length === 1 ? 'resultado' : 'resultados'}
+            </span>
+          </div>
 
           <form onSubmit={handleSearchSubmit} className="mt-5 flex flex-col gap-3 sm:flex-row">
             <div className="relative flex-1">
               <Search className="absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-neutral-400" />
               <input
                 type="text"
+                maxLength={80}
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Buscar por nombre o descripción..."
@@ -88,25 +96,41 @@ export function CatalogPage() {
           </form>
         </div>
 
+        {/* Pills de colecciones */}
+        <div className="mb-4 flex gap-2 overflow-x-auto pb-2">
+          <button
+            type="button"
+            onClick={() => updateParam('collection', 'all')}
+            className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold shadow-xs transition ${
+              collection === 'all'
+                ? 'bg-[#B81D13] text-white'
+                : 'bg-white text-[#1E2421] hover:bg-[#F4A968]/30'
+            }`}
+          >
+            ✨ Todas
+          </button>
+          {collections.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => updateParam('collection', c.slug)}
+              className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold shadow-xs transition ${
+                collection === c.slug
+                  ? 'bg-[#B81D13] text-white'
+                  : 'bg-white text-[#1E2421] hover:bg-[#F4A968]/30'
+              }`}
+            >
+              {c.icon} {c.name}
+            </button>
+          ))}
+        </div>
+
         {/* Barra de filtros */}
         <div className="mb-8 flex flex-wrap items-center gap-3 rounded-2xl bg-white p-4 shadow-xs">
           <div className="flex items-center gap-1.5 text-xs font-bold uppercase text-[#2E5339]">
             <SlidersHorizontal className="h-4 w-4" />
             Filtros:
           </div>
-
-          <select
-            value={collection}
-            onChange={(e) => updateParam('collection', e.target.value)}
-            className="rounded-full border border-neutral-200 bg-[#F4F1EC] px-4 py-2 text-xs font-semibold outline-none"
-          >
-            <option value="all">Todas las colecciones</option>
-            {collections.map((c) => (
-              <option key={c.id} value={c.slug}>
-                {c.icon} {c.name}
-              </option>
-            ))}
-          </select>
 
           <select
             value={beadSize}

@@ -12,7 +12,7 @@ export function Footer() {
   );
 
   return (
-    <footer id="contacto" className="bg-[#1C3524] text-white">
+    <footer id="contacto" className="bg-[#1C3524] pb-20 text-white">
       <div className="mx-auto grid max-w-6xl gap-8 px-6 py-12 md:grid-cols-3">
         <div>
           <div className="flex items-center gap-2">
@@ -31,18 +31,23 @@ export function Footer() {
 
         <div>
           <h4 className="font-display text-lg tracking-wide text-[#F4A968] uppercase">
-            Navegación
+            Tienda
           </h4>
           <ul className="mt-3 space-y-2 text-sm text-white/80">
             <li>
-              <Link to="/" className="hover:text-white">
-                Inicio Navideño
-              </Link>
+              <a href="/#catalogo" className="hover:text-white">
+                Catálogo Principal
+              </a>
             </li>
             <li>
               <Link to="/tienda" className="hover:text-white">
-                Catálogo Completo
+                Vista de Filtros Avanzados
               </Link>
+            </li>
+            <li>
+              <a href="/#mas-vendidos" className="hover:text-white">
+                Más Vendidos
+              </a>
             </li>
             <li>
               <Link to="/tienda?onSale=true" className="hover:text-white">
