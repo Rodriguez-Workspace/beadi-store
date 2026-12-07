@@ -1,4 +1,4 @@
-import { MessageCircle, Sparkles } from 'lucide-react';
+import { MessageCircle } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { buildDirectWhatsappUrl } from '../lib/format';
 
@@ -13,13 +13,12 @@ export function Footer() {
     <footer id="contacto" className="scroll-mt-20 bg-[#1C3524] pb-24 text-white">
       <div className="mx-auto grid max-w-6xl gap-8 px-6 py-12 md:grid-cols-3">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F4A968] text-[#8E170D]">
-              <Sparkles className="h-5 w-5" />
-            </span>
-            <span className="font-display text-2xl font-bold tracking-wider lowercase">
-              {settings.store_name}
-            </span>
+          <div className="inline-flex items-center rounded-2xl bg-white px-3.5 py-2 shadow-sm">
+            <img
+              src="/beadi-logo.png"
+              alt={settings.store_name}
+              className="h-14 w-auto object-contain"
+            />
           </div>
           <p className="mt-3 text-sm leading-relaxed text-white/80">
             {settings.store_tagline}. Hechos a mano en Perú con cuentas Hama Mini y Midi, listos para

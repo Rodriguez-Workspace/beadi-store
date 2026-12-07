@@ -1,4 +1,4 @@
-import { Heart, Menu, Search, ShoppingCart, Sparkles, X } from 'lucide-react';
+import { Heart, Menu, Search, ShoppingCart, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '../context/StoreContext';
@@ -32,18 +32,14 @@ export function Navbar() {
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
 
-          <Link to="/" className="flex items-center gap-2 text-white min-w-0">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F4A968] text-[#9E190E] shadow sm:h-9 sm:w-9">
-              <Sparkles className="h-4 w-4 sm:h-5 sm:w-5" />
+          <Link to="/" className="flex items-center gap-2 min-w-0">
+            <span className="flex items-center justify-center rounded-xl bg-white px-2.5 py-1 shadow-sm">
+              <img
+                src="/beadi-logo.png"
+                alt={settings.store_name}
+                className="h-9 w-auto object-contain sm:h-11"
+              />
             </span>
-            <div className="leading-none">
-              <span className="font-display text-xl font-bold tracking-wider lowercase sm:text-2xl">
-                {settings.store_name}
-              </span>
-              <span className="hidden sm:block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#FDE6CE]">
-                Hama Beads
-              </span>
-            </div>
           </Link>
         </div>
 
