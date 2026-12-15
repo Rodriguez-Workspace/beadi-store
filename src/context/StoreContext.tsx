@@ -219,6 +219,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             void syncCartWithServer();
           } else if (msg.event === 'settings') {
             refreshSettings();
+            setCatalogVersion((v) => v + 1);
+            void syncCartWithServer();
           }
         } catch {
           // ignorar mensajes que no son JSON

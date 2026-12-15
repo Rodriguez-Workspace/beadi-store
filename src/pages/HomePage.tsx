@@ -76,6 +76,9 @@ export function HomePage() {
       .then(([products, cols, refreshedGifts]) => {
         setAllProducts(products);
         setCollections(cols);
+        setSelectedCollection((prev) =>
+          prev !== 'all' && !cols.some((c) => c.slug === prev) ? 'all' : prev
+        );
         if (refreshedGifts) {
           setGiftResults(refreshedGifts.slice(0, 4));
         } else {
@@ -270,7 +273,8 @@ export function HomePage() {
           </div>
         </section>
       ) : (
-        <section className="bead-dots-bg relative overflow-hidden bg-gradient-to-b from-[#18181B] via-[#141417] to-[#09090B] py-8 text-white sm:py-10">
+        <section className="relative overflow-hidden bg-[#18181B] bg-gradient-to-b from-[#18181B] via-[#141417] to-[#09090B] py-8 text-white sm:py-10">
+          <div className="bead-dots-bg pointer-events-none absolute inset-0" aria-hidden="true" />
           <div className="relative z-10 mx-auto max-w-4xl px-4 text-center">
             <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-widest text-neutral-200 backdrop-blur-xs">
               <img src="/beadi-icon.png" alt="" className="h-4 w-4 rounded-xs bg-white p-0.5 object-contain" />

@@ -6,6 +6,7 @@ export interface Collection {
   description: string;
   sortOrder: number;
   productCount: number;
+  eventTag?: StoreTheme;
 }
 
 export interface Product {
@@ -28,6 +29,7 @@ export interface Product {
   isBestSeller: boolean;
   isFeatured: boolean;
   isActive: boolean;
+  eventTag?: StoreTheme;
   createdAt: string;
 }
 
