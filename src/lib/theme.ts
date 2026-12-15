@@ -5,6 +5,7 @@ export interface ThemeConfig {
   isChristmas: boolean;
   showSnow: boolean;
   showSanta: boolean;
+  showGiftFinder: boolean;
   pageTitle: string;
   heroBadgeSuffix: string;
   heroTitle: string;
@@ -31,6 +32,7 @@ const NONE_CONFIG: ThemeConfig = {
   isChristmas: false,
   showSnow: false,
   showSanta: false,
+  showGiftFinder: false,
   pageTitle: 'beadi — Hama Beads',
   heroBadgeSuffix: 'Creaciones en Hama Beads',
   heroTitle: 'ARTE EN HAMA BEADS',
@@ -62,6 +64,7 @@ const CHRISTMAS_CONFIG: ThemeConfig = {
   isChristmas: true,
   showSnow: true,
   showSanta: true,
+  showGiftFinder: true,
   pageTitle: 'beadi — Hama Beads Navideños',
   heroBadgeSuffix: 'Tienda Navideña de Hama Beads',
   heroTitle: 'FELIZ NAVIDAD',

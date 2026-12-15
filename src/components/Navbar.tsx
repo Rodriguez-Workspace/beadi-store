@@ -5,8 +5,16 @@ import { useStore } from '../context/StoreContext';
 import { formatPEN } from '../lib/format';
 
 export function Navbar() {
-  const { cartCount, cartTotal, wishlist, setCartOpen, setWishlistOpen, setSearchOpen, settings } =
-    useStore();
+  const {
+    cartCount,
+    cartTotal,
+    wishlist,
+    setCartOpen,
+    setWishlistOpen,
+    setSearchOpen,
+    settings,
+    themeConfig,
+  } = useStore();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [quickQuery, setQuickQuery] = useState('');
   const navigate = useNavigate();
@@ -57,12 +65,14 @@ export function Navbar() {
           >
             Más Vendidos
           </a>
-          <a
-            href="/#regalos"
-            className="text-sm font-semibold text-white/95 transition hover:text-[var(--brand-accent)]"
-          >
-            Regalos
-          </a>
+          {themeConfig.showGiftFinder && (
+            <a
+              href="/#regalos"
+              className="text-sm font-semibold text-white/95 transition hover:text-[var(--brand-accent)]"
+            >
+              Regalos
+            </a>
+          )}
         </nav>
 
         {/* Buscador inline desktop + Acciones */}
@@ -138,13 +148,15 @@ export function Navbar() {
             >
               Más Vendidos
             </a>
-            <a
-              href="/#regalos"
-              onClick={() => setMobileOpen(false)}
-              className="text-sm font-semibold text-white"
-            >
-              Buscador de Regalos
-            </a>
+            {themeConfig.showGiftFinder && (
+              <a
+                href="/#regalos"
+                onClick={() => setMobileOpen(false)}
+                className="text-sm font-semibold text-white"
+              >
+                Buscador de Regalos
+              </a>
+            )}
             <a
               href="/#contacto"
               onClick={() => setMobileOpen(false)}

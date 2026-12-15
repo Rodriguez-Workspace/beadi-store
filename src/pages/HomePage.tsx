@@ -317,7 +317,12 @@ export function HomePage() {
       )}
 
       {/* 2. CATÁLOGO COMPLETO PRINCIPAL DIRECTO EN LA PORTADA */}
-      <section id="catalogo" className="scroll-mt-20 bg-[var(--brand-bg)] py-8 text-[var(--brand-ink)] sm:py-10">
+      <section
+        id="catalogo"
+        className={`scroll-mt-20 bg-[var(--brand-bg)] pt-8 text-[var(--brand-ink)] sm:pt-10 ${
+          themeConfig.showGiftFinder ? 'pb-8 sm:pb-10' : 'pb-16 sm:pb-20'
+        }`}
+      >
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -515,134 +520,136 @@ export function HomePage() {
         </section>
       )}
 
-      {/* 4. ENCUENTRA EL REGALO PERFECTO + SUGERENCIAS CURADAS */}
-      <section id="regalos" className="scroll-mt-20 bg-[var(--brand-bg)] py-12 pb-20 sm:py-14 sm:pb-20">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="relative overflow-hidden rounded-[32px] bg-[var(--brand-primary)] px-5 pt-10 pb-8 text-white shadow-2xl sm:px-8">
-            {themeConfig.isChristmas && (
-              <div
-                className="pointer-events-none absolute top-0 left-0 right-0 h-3 bg-gradient-to-r from-white/90 via-white/40 to-white/90"
-                aria-hidden="true"
-              />
-            )}
+      {/* 4. ENCUENTRA EL REGALO PERFECTO + SUGERENCIAS CURADAS (solo en modos festivos / regalo) */}
+      {themeConfig.showGiftFinder && (
+        <section id="regalos" className="scroll-mt-20 bg-[var(--brand-bg)] py-12 pb-20 sm:py-14 sm:pb-20">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <div className="relative overflow-hidden rounded-[32px] bg-[var(--brand-primary)] px-5 pt-10 pb-8 text-white shadow-2xl sm:px-8">
+              {themeConfig.isChristmas && (
+                <div
+                  className="pointer-events-none absolute top-0 left-0 right-0 h-3 bg-gradient-to-r from-white/90 via-white/40 to-white/90"
+                  aria-hidden="true"
+                />
+              )}
 
-            <div className="text-center">
-              <h2 className="font-display text-3xl font-bold sm:text-4xl">
-                Encuentra el Regalo Perfecto
-              </h2>
-              <p className="mx-auto mt-1.5 max-w-xl text-sm text-white/85">
-                ¿No sabes qué elegir? Filtra por presupuesto en Soles y te recomendamos los mejores
-                detalles.
-              </p>
-            </div>
-
-            <form
-              onSubmit={handleGiftSearch}
-              className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
-            >
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-[var(--brand-accent-soft)]">
-                  ¿Para quién compras?
-                </label>
-                <select
-                  value={audience}
-                  onChange={(e) => setAudience(e.target.value)}
-                  className="w-full rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-[var(--brand-ink)] outline-none"
-                >
-                  <option value="ALL">Para todos</option>
-                  <option value="KIDS">Niños y Fans</option>
-                  <option value="ADULTS">Adultos y Hogar</option>
-                </select>
+              <div className="text-center">
+                <h2 className="font-display text-3xl font-bold sm:text-4xl">
+                  Encuentra el Regalo Perfecto
+                </h2>
+                <p className="mx-auto mt-1.5 max-w-xl text-sm text-white/85">
+                  ¿No sabes qué elegir? Filtra por presupuesto en Soles y te recomendamos los mejores
+                  detalles.
+                </p>
               </div>
 
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-[var(--brand-accent-soft)]">
-                  Presupuesto en Soles
-                </label>
-                <select
-                  value={budget}
-                  onChange={(e) => setBudget(e.target.value)}
-                  className="w-full rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-[var(--brand-ink)] outline-none"
-                >
-                  <option value="ALL">Cualquier precio</option>
-                  <option value="UNDER_20">Hasta S/ 20.00</option>
-                  <option value="20_45">S/ 20.00 – S/ 45.00</option>
-                  <option value="OVER_45">Más de S/ 45.00</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-[var(--brand-accent-soft)]">
-                  Tipo de producto
-                </label>
-                <select
-                  value={giftType}
-                  onChange={(e) => setGiftType(e.target.value)}
-                  className="w-full rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-[var(--brand-ink)] outline-none"
-                >
-                  <option value="ALL">Todos los tipos</option>
-                  <option value="FIGURE">Figura Terminada</option>
-                  <option value="DIY_KIT">Kit DIY para Armar</option>
-                  <option value="PACK">{themeConfig.packLabel}</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-[var(--brand-accent-soft)]">
-                  Tamaño de cuenta
-                </label>
-                <select
-                  value={giftSize}
-                  onChange={(e) => setGiftSize(e.target.value)}
-                  className="w-full rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-[var(--brand-ink)] outline-none"
-                >
-                  <option value="ALL">Mini y Midi</option>
-                  <option value="MINI">Mini 2.6mm (Llaveros)</option>
-                  <option value="MIDI">Midi 5mm (Adornos)</option>
-                </select>
-              </div>
-
-              <div className="mt-2 flex justify-center sm:col-span-2 lg:col-span-4">
-                <button
-                  type="submit"
-                  disabled={searchingGifts}
-                  className="inline-flex items-center gap-2 rounded-full bg-[var(--brand-accent)] px-8 py-3 text-sm font-extrabold text-[var(--brand-accent-ink)] shadow-lg transition hover:bg-[var(--brand-accent-hover)]"
-                >
-                  <Gift className="h-4 w-4" />
-                  {searchingGifts ? 'Buscando...' : 'Recomendar Regalos'}
-                </button>
-              </div>
-            </form>
-
-            <div
-              className={`${themeConfig.isChristmas ? 'snow-dots-bg' : 'bead-dots-bg border border-white/10'} mt-8 rounded-[24px] bg-[var(--brand-secondary)] p-5 sm:p-6`}
-            >
-              <h3 className="mb-5 text-center font-display text-2xl font-bold text-white">
-                Sugerencias para Ti
-              </h3>
-
-              {giftResults.length === 0 ? (
-                <div className="rounded-2xl bg-white/10 p-6 text-center text-sm text-white">
-                  No encontramos coincidencias exactas con esos filtros.{' '}
-                  <button
-                    type="button"
-                    onClick={scrollToCatalog}
-                    className="font-bold text-[var(--brand-accent)] underline"
+              <form
+                onSubmit={handleGiftSearch}
+                className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
+              >
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[var(--brand-accent-soft)]">
+                    ¿Para quién compras?
+                  </label>
+                  <select
+                    value={audience}
+                    onChange={(e) => setAudience(e.target.value)}
+                    className="w-full rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-[var(--brand-ink)] outline-none"
                   >
-                    Ver todo el catálogo
+                    <option value="ALL">Para todos</option>
+                    <option value="KIDS">Niños y Fans</option>
+                    <option value="ADULTS">Adultos y Hogar</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[var(--brand-accent-soft)]">
+                    Presupuesto en Soles
+                  </label>
+                  <select
+                    value={budget}
+                    onChange={(e) => setBudget(e.target.value)}
+                    className="w-full rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-[var(--brand-ink)] outline-none"
+                  >
+                    <option value="ALL">Cualquier precio</option>
+                    <option value="UNDER_20">Hasta S/ 20.00</option>
+                    <option value="20_45">S/ 20.00 – S/ 45.00</option>
+                    <option value="OVER_45">Más de S/ 45.00</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[var(--brand-accent-soft)]">
+                    Tipo de producto
+                  </label>
+                  <select
+                    value={giftType}
+                    onChange={(e) => setGiftType(e.target.value)}
+                    className="w-full rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-[var(--brand-ink)] outline-none"
+                  >
+                    <option value="ALL">Todos los tipos</option>
+                    <option value="FIGURE">Figura Terminada</option>
+                    <option value="DIY_KIT">Kit DIY para Armar</option>
+                    <option value="PACK">{themeConfig.packLabel}</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[var(--brand-accent-soft)]">
+                    Tamaño de cuenta
+                  </label>
+                  <select
+                    value={giftSize}
+                    onChange={(e) => setGiftSize(e.target.value)}
+                    className="w-full rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-[var(--brand-ink)] outline-none"
+                  >
+                    <option value="ALL">Mini y Midi</option>
+                    <option value="MINI">Mini 2.6mm (Llaveros)</option>
+                    <option value="MIDI">Midi 5mm (Adornos)</option>
+                  </select>
+                </div>
+
+                <div className="mt-2 flex justify-center sm:col-span-2 lg:col-span-4">
+                  <button
+                    type="submit"
+                    disabled={searchingGifts}
+                    className="inline-flex items-center gap-2 rounded-full bg-[var(--brand-accent)] px-8 py-3 text-sm font-extrabold text-[var(--brand-accent-ink)] shadow-lg transition hover:bg-[var(--brand-accent-hover)]"
+                  >
+                    <Gift className="h-4 w-4" />
+                    {searchingGifts ? 'Buscando...' : 'Recomendar Regalos'}
                   </button>
                 </div>
-              ) : (
-                <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
-                  {giftResults.map((product) => (
-                    <ProductCard key={product.id} product={product} />
-                  ))}
-                </div>
-              )}
+              </form>
+
+              <div
+                className={`${themeConfig.isChristmas ? 'snow-dots-bg' : 'bead-dots-bg border border-white/10'} mt-8 rounded-[24px] bg-[var(--brand-secondary)] p-5 sm:p-6`}
+              >
+                <h3 className="mb-5 text-center font-display text-2xl font-bold text-white">
+                  Sugerencias para Ti
+                </h3>
+
+                {giftResults.length === 0 ? (
+                  <div className="rounded-2xl bg-white/10 p-6 text-center text-sm text-white">
+                    No encontramos coincidencias exactas con esos filtros.{' '}
+                    <button
+                      type="button"
+                      onClick={scrollToCatalog}
+                      className="font-bold text-[var(--brand-accent)] underline"
+                    >
+                      Ver todo el catálogo
+                    </button>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+                    {giftResults.map((product) => (
+                      <ProductCard key={product.id} product={product} />
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
     </div>
   );
 }

@@ -43,11 +43,13 @@ export function Footer() {
                 Más Vendidos
               </a>
             </li>
-            <li>
-              <a href="/#regalos" className="hover:text-white">
-                Buscador de Regalos
-              </a>
-            </li>
+            {themeConfig.showGiftFinder && (
+              <li>
+                <a href="/#regalos" className="hover:text-white">
+                  Buscador de Regalos
+                </a>
+              </li>
+            )}
           </ul>
         </div>
 
