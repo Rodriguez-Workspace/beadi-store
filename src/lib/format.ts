@@ -6,9 +6,9 @@ export function beadSizeLabel(size: string): string {
   return size === 'MINI' ? 'Mini 2.6mm' : 'Midi 5mm';
 }
 
-export function productTypeLabel(type: string): string {
+export function productTypeLabel(type: string, isChristmas = false): string {
   if (type === 'DIY_KIT') return 'Kit DIY';
-  if (type === 'PACK') return 'Pack Navideño';
+  if (type === 'PACK') return isChristmas ? 'Pack Navideño' : 'Pack / Combo';
   return 'Figura Terminada';
 }
 

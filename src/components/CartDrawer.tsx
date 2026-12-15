@@ -19,6 +19,7 @@ export function CartDrawer() {
     cartTotal,
     cartSavings,
     settings,
+    themeConfig,
   } = useStore();
 
   useEffect(() => {
@@ -40,12 +41,12 @@ export function CartDrawer() {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="flex h-[100dvh] w-full max-w-md flex-col bg-[#F4F1EC] shadow-2xl"
+        className="flex h-[100dvh] w-full max-w-md flex-col bg-[var(--brand-bg)] shadow-2xl"
       >
         {/* Header */}
-        <div className="flex items-center justify-between bg-[#B81D13] px-4 py-3.5 text-white sm:px-5 sm:py-4">
+        <div className="flex items-center justify-between bg-[var(--brand-primary)] px-4 py-3.5 text-white sm:px-5 sm:py-4">
           <div className="flex items-center gap-2">
-            <ShoppingBag className="h-5 w-5 text-[#F4A968]" />
+            <ShoppingBag className="h-5 w-5 text-[var(--brand-accent)]" />
             <h2 className="font-display text-xl tracking-wide uppercase">Tu Carrito beadi</h2>
           </div>
           <button
@@ -76,17 +77,15 @@ export function CartDrawer() {
 
           {cart.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center text-center">
-              <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-white text-[#B81D13] shadow">
+              <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-white text-[var(--brand-primary)] shadow">
                 <ShoppingBag className="h-8 w-8" />
               </div>
-              <p className="text-base font-bold text-[#1E2421]">Tu carrito está vacío</p>
-              <p className="mt-1 max-w-xs text-sm text-neutral-600">
-                Explora nuestros adornos y kits de Hama Beads navideños para armar tu pedido.
-              </p>
+              <p className="text-base font-bold text-[var(--brand-ink)]">Tu carrito está vacío</p>
+              <p className="mt-1 max-w-xs text-sm text-neutral-600">{themeConfig.cartEmptyText}</p>
               <Link
                 to="/"
                 onClick={() => setCartOpen(false)}
-                className="mt-5 rounded-full bg-[#2E5339] px-6 py-2.5 text-sm font-bold text-white transition hover:bg-[#23412C]"
+                className="mt-5 rounded-full bg-[var(--brand-secondary)] px-6 py-2.5 text-sm font-bold text-white transition hover:bg-[var(--brand-secondary-hover)]"
               >
                 Ver Catálogo
               </Link>
@@ -101,12 +100,12 @@ export function CartDrawer() {
                 return (
                   <div
                     key={product.id}
-                    className="flex gap-3 rounded-2xl bg-white p-3 shadow-xs border border-neutral-200/70"
+                    className="flex gap-3 rounded-2xl border border-neutral-200/70 bg-white p-3 shadow-xs"
                   >
                     <img
                       src={resolveAssetUrl(product.imageUrl)}
                       alt={product.name}
-                      className="h-16 w-16 shrink-0 rounded-xl object-cover bg-[#B81D13] sm:h-20 sm:w-20"
+                      className="h-16 w-16 shrink-0 rounded-xl bg-[var(--brand-primary)] object-cover sm:h-20 sm:w-20"
                     />
                     <div className="flex min-w-0 flex-1 flex-col justify-between">
                       <div className="flex items-start justify-between gap-2">
@@ -114,7 +113,7 @@ export function CartDrawer() {
                           <Link
                             to={`/producto/${product.slug}`}
                             onClick={() => setCartOpen(false)}
-                            className="block truncate text-sm font-bold text-[#1E2421] hover:text-[#B81D13]"
+                            className="block truncate text-sm font-bold text-[var(--brand-ink)] hover:text-[var(--brand-primary)]"
                           >
                             {product.name}
                           </Link>
@@ -126,7 +125,7 @@ export function CartDrawer() {
                         <button
                           type="button"
                           onClick={() => removeFromCart(product.id)}
-                          className="shrink-0 text-neutral-400 hover:text-[#B81D13]"
+                          className="shrink-0 text-neutral-400 hover:text-[var(--brand-primary)]"
                           aria-label="Eliminar producto"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -134,11 +133,11 @@ export function CartDrawer() {
                       </div>
 
                       <div className="mt-2 flex items-center justify-between">
-                        <div className="flex items-center gap-1 rounded-full bg-[#F4F1EC] px-2 py-1">
+                        <div className="flex items-center gap-1 rounded-full bg-[var(--brand-bg)] px-2 py-1">
                           <button
                             type="button"
                             onClick={() => updateQuantity(product.id, quantity - 1)}
-                            className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-neutral-700 shadow-xs hover:text-[#B81D13]"
+                            className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-neutral-700 shadow-xs hover:text-[var(--brand-primary)]"
                           >
                             <Minus className="h-3 w-3" />
                           </button>
@@ -147,13 +146,13 @@ export function CartDrawer() {
                             type="button"
                             disabled={reachedItemCap || reachedOrderCap}
                             onClick={() => updateQuantity(product.id, quantity + 1)}
-                            className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-neutral-700 shadow-xs hover:text-[#2E5339] disabled:cursor-not-allowed disabled:opacity-40"
+                            className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-neutral-700 shadow-xs hover:text-[var(--brand-secondary)] disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             <Plus className="h-3 w-3" />
                           </button>
                         </div>
 
-                        <span className="text-sm font-extrabold text-[#B81D13]">
+                        <span className="text-sm font-extrabold text-[var(--brand-primary)]">
                           {formatPEN(product.finalPrice * quantity, settings.currency_symbol)}
                         </span>
                       </div>
@@ -169,14 +168,14 @@ export function CartDrawer() {
         {cart.length > 0 && (
           <div className="border-t border-neutral-200 bg-white p-4 sm:p-5">
             {cartSavings > 0 && (
-              <div className="mb-1 flex justify-between text-xs font-semibold text-[#2E5339]">
-                <span>Ahorro navideño</span>
+              <div className="mb-1 flex justify-between text-xs font-semibold text-[var(--brand-secondary)]">
+                <span>{themeConfig.savingsLabel}</span>
                 <span>-{formatPEN(cartSavings, settings.currency_symbol)}</span>
               </div>
             )}
             <div className="mb-3 flex items-center justify-between">
               <span className="text-sm font-bold text-neutral-700">Total estimado</span>
-              <span className="text-xl font-extrabold text-[#B81D13]">
+              <span className="text-xl font-extrabold text-[var(--brand-primary)]">
                 {formatPEN(cartTotal, settings.currency_symbol)}
               </span>
             </div>

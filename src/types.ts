@@ -31,9 +31,12 @@ export interface Product {
   createdAt: string;
 }
 
+export type StoreTheme = 'NONE' | 'CHRISTMAS';
+
 export interface StoreSettings {
   store_name: string;
   store_tagline: string;
+  store_theme: StoreTheme;
   currency_code: string;
   currency_symbol: string;
   whatsapp_number: string;

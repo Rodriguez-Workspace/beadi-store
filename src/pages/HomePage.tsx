@@ -17,7 +17,7 @@ import { fetchCollections, fetchProducts } from '../lib/api';
 import type { Collection, Product } from '../types';
 
 export function HomePage() {
-  const { settings, catalogVersion } = useStore();
+  const { settings, themeConfig, catalogVersion } = useStore();
   const hasLoadedRef = useRef(false);
   const [searchParams] = useSearchParams();
   const [allProducts, setAllProducts] = useState<Product[]>([]);
@@ -196,92 +196,138 @@ export function HomePage() {
 
   return (
     <div className="overflow-x-hidden">
-      {/* 1. HERO NAVIDEÑO COMPACTO CON ACCESO INMEDIATO A TIENDA */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#C72518] via-[#B81D13] to-[#9E160D] pt-6 text-white">
-        <SnowOverlay />
+      {/* 1. HERO SEGÚN MODO / EVENTO ACTIVO */}
+      {themeConfig.isChristmas ? (
+        <section className="relative overflow-hidden bg-gradient-to-b from-[#C72518] via-[#B81D13] to-[#9E160D] pt-6 text-white">
+          <SnowOverlay />
 
-        {/* Silueta sutil de pinos */}
-        <svg
-          className="pointer-events-none absolute inset-x-0 bottom-14 h-36 w-full text-[#8B130B]/45"
-          preserveAspectRatio="none"
-          viewBox="0 0 1200 200"
-          fill="currentColor"
-          aria-hidden="true"
-        >
-          <path d="M0 200 L40 90 L80 200 L120 70 L165 200 L210 100 L255 200 L300 80 L350 200 L850 200 L895 85 L940 200 L985 75 L1035 200 L1080 95 L1130 200 L1165 80 L1200 200 Z" />
-        </svg>
-
-        <div className="relative z-10 mx-auto max-w-6xl px-4 text-center">
-          <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1 text-[11px] font-bold uppercase tracking-widest text-[#FDE6CE] backdrop-blur-xs">
-            <Sparkles className="h-3.5 w-3.5 text-[#F4A968]" />
-            {settings.store_name} · Tienda Navideña de Hama Beads
-          </div>
-
-          <h1 className="font-display festive-text-snow text-4xl font-bold tracking-tight text-[#FFE3C2] uppercase sm:text-6xl">
-            FELIZ NAVIDAD
-          </h1>
-
-          {/* Santa asomado más compacto para dejar ver el catálogo enseguida */}
-          <div className="relative mx-auto -mt-3 max-w-xs sm:-mt-5">
-            <img
-              src="/hero-santa.jpg"
-              alt="Papá Noel navideño beadi con Hama Beads"
-              className="mx-auto h-40 w-40 rounded-t-full object-cover shadow-2xl ring-4 ring-[#F4A968]/35 sm:h-48 sm:w-48"
-            />
-          </div>
-        </div>
-
-        {/* Repisa dorada interactiva con buscador rápido y accesos */}
-        <div className="relative z-20 -mt-3 bg-[#F4A968] py-3.5 shadow-inner">
-          <div
-            className="pointer-events-none absolute -top-4 left-0 h-6 w-36 rounded-tr-[36px] bg-white/95 shadow-sm sm:w-64"
+          {/* Silueta sutil de pinos */}
+          <svg
+            className="pointer-events-none absolute inset-x-0 bottom-14 h-36 w-full text-[#8B130B]/45"
+            preserveAspectRatio="none"
+            viewBox="0 0 1200 200"
+            fill="currentColor"
             aria-hidden="true"
-          />
-          <div
-            className="pointer-events-none absolute -top-4 right-0 h-6 w-36 rounded-tl-[36px] bg-white/95 shadow-sm sm:w-64"
-            aria-hidden="true"
-          />
+          >
+            <path d="M0 200 L40 90 L80 200 L120 70 L165 200 L210 100 L255 200 L300 80 L350 200 L850 200 L895 85 L940 200 L985 75 L1035 200 L1080 95 L1130 200 L1165 80 L1200 200 Z" />
+          </svg>
 
-          <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-2.5 px-4 sm:gap-3">
-            <form onSubmit={handleHeroSearch} className="relative w-full sm:flex-1 sm:min-w-[240px] sm:max-w-md">
-              <Search className="absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-neutral-500" />
-              <input
-                type="text"
-                maxLength={80}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="¿Qué diseño buscas? Ej. reno, corona, kit..."
-                className="w-full rounded-full bg-white py-2.5 pr-4 pl-10 text-xs font-semibold text-[#1E2421] shadow-sm outline-none sm:text-sm"
+          <div className="relative z-10 mx-auto max-w-6xl px-4 text-center">
+            <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1 text-[11px] font-bold uppercase tracking-widest text-[#FDE6CE] backdrop-blur-xs">
+              <Sparkles className="h-3.5 w-3.5 text-[#F4A968]" />
+              {settings.store_name} · {themeConfig.heroBadgeSuffix}
+            </div>
+
+            <h1 className="font-display festive-text-snow text-4xl font-bold tracking-tight text-[#FFE3C2] uppercase sm:text-6xl">
+              {themeConfig.heroTitle}
+            </h1>
+
+            {/* Santa asomado más compacto para dejar ver el catálogo enseguida */}
+            <div className="relative mx-auto -mt-3 max-w-xs sm:-mt-5">
+              <img
+                src="/hero-santa.jpg"
+                alt="Papá Noel navideño beadi con Hama Beads"
+                className="mx-auto h-40 w-40 rounded-t-full object-cover shadow-2xl ring-4 ring-[#F4A968]/35 sm:h-48 sm:w-48"
               />
-            </form>
-
-            <a
-              href="#catalogo"
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#B81D13] px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow transition hover:bg-[#8E150D] sm:w-auto"
-            >
-              Ver Catálogo ({allProducts.length})
-              <ArrowDown className="h-3.5 w-3.5" />
-            </a>
+            </div>
           </div>
-        </div>
-      </section>
+
+          {/* Repisa dorada interactiva con buscador rápido y accesos */}
+          <div className="relative z-20 -mt-3 bg-[#F4A968] py-3.5 shadow-inner">
+            <div
+              className="pointer-events-none absolute -top-4 left-0 h-6 w-36 rounded-tr-[36px] bg-white/95 shadow-sm sm:w-64"
+              aria-hidden="true"
+            />
+            <div
+              className="pointer-events-none absolute -top-4 right-0 h-6 w-36 rounded-tl-[36px] bg-white/95 shadow-sm sm:w-64"
+              aria-hidden="true"
+            />
+
+            <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-2.5 px-4 sm:gap-3">
+              <form
+                onSubmit={handleHeroSearch}
+                className="relative w-full sm:min-w-[240px] sm:max-w-md sm:flex-1"
+              >
+                <Search className="absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-neutral-500" />
+                <input
+                  type="text"
+                  maxLength={80}
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={themeConfig.heroSearchPlaceholder}
+                  className="w-full rounded-full bg-white py-2.5 pr-4 pl-10 text-xs font-semibold text-[#1E2421] shadow-sm outline-none sm:text-sm"
+                />
+              </form>
+
+              <a
+                href="#catalogo"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#B81D13] px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow transition hover:bg-[#8E150D] sm:w-auto"
+              >
+                Ver Catálogo ({allProducts.length})
+                <ArrowDown className="h-3.5 w-3.5" />
+              </a>
+            </div>
+          </div>
+        </section>
+      ) : (
+        <section className="bead-dots-bg relative overflow-hidden bg-gradient-to-b from-[#18181B] via-[#141417] to-[#09090B] py-8 text-white sm:py-10">
+          <div className="relative z-10 mx-auto max-w-4xl px-4 text-center">
+            <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-widest text-neutral-200 backdrop-blur-xs">
+              <img src="/beadi-icon.png" alt="" className="h-4 w-4 rounded-xs bg-white p-0.5 object-contain" />
+              {settings.store_name} · {themeConfig.heroBadgeSuffix}
+            </div>
+
+            <h1 className="font-display text-4xl font-bold tracking-tight text-white uppercase sm:text-6xl">
+              {themeConfig.heroTitle}
+            </h1>
+            <p className="mx-auto mt-2 max-w-xl text-sm text-neutral-300">
+              {themeConfig.heroSubtitle}
+            </p>
+
+            <div className="mx-auto mt-5 flex max-w-2xl flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+              <form
+                onSubmit={handleHeroSearch}
+                className="relative w-full sm:min-w-[240px] sm:flex-1"
+              >
+                <Search className="absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-neutral-500" />
+                <input
+                  type="text"
+                  maxLength={80}
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={themeConfig.heroSearchPlaceholder}
+                  className="w-full rounded-full bg-white py-2.5 pr-4 pl-10 text-xs font-semibold text-[#18181B] shadow-sm outline-none sm:text-sm"
+                />
+              </form>
+
+              <a
+                href="#catalogo"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-white px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-[#18181B] shadow transition hover:bg-neutral-200 sm:w-auto"
+              >
+                Ver Catálogo ({allProducts.length})
+                <ArrowDown className="h-3.5 w-3.5" />
+              </a>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* 2. CATÁLOGO COMPLETO PRINCIPAL DIRECTO EN LA PORTADA */}
-      <section id="catalogo" className="scroll-mt-20 bg-[#F4F1EC] py-8 text-[#1E2421] sm:py-10">
+      <section id="catalogo" className="scroll-mt-20 bg-[var(--brand-bg)] py-8 text-[var(--brand-ink)] sm:py-10">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <span className="text-xs font-extrabold uppercase tracking-widest text-[#2E5339]">
+              <span className="text-xs font-extrabold uppercase tracking-widest text-[var(--brand-secondary)]">
                 Tienda Online · Compra directa por WhatsApp
               </span>
-              <h2 className="font-display text-3xl font-bold text-[#B81D13] sm:text-4xl">
-                Catálogo Navideño de Hama Beads
+              <h2 className="font-display text-3xl font-bold text-[var(--brand-primary)] sm:text-4xl">
+                {themeConfig.catalogHeading}
               </h2>
             </div>
 
             <div className="text-xs font-bold text-neutral-600">
               <span>
-                Mostrando <strong className="text-[#1E2421]">{filteredProducts.length}</strong> de{' '}
+                Mostrando <strong className="text-[var(--brand-ink)]">{filteredProducts.length}</strong> de{' '}
                 {allProducts.length} diseños
               </span>
             </div>
@@ -294,8 +340,8 @@ export function HomePage() {
               onClick={() => setSelectedCollection('all')}
               className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold shadow-xs transition ${
                 selectedCollection === 'all'
-                  ? 'bg-[#B81D13] text-white'
-                  : 'bg-white text-[#1E2421] hover:bg-[#F4A968]/30'
+                  ? 'bg-[var(--brand-primary)] text-white'
+                  : 'bg-white text-[var(--brand-ink)] hover:bg-[var(--brand-primary-soft)]'
               }`}
             >
               ✨ Todos ({allProducts.length})
@@ -310,8 +356,8 @@ export function HomePage() {
                   onClick={() => setSelectedCollection(col.slug)}
                   className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold shadow-xs transition ${
                     active
-                      ? 'bg-[#B81D13] text-white'
-                      : 'bg-white text-[#1E2421] hover:bg-[#F4A968]/30'
+                      ? 'bg-[var(--brand-primary)] text-white'
+                      : 'bg-white text-[var(--brand-ink)] hover:bg-[var(--brand-primary-soft)]'
                   }`}
                 >
                   {col.icon} {col.name} ({col.productCount})
@@ -322,7 +368,7 @@ export function HomePage() {
 
           {/* Barra compacta de filtros */}
           <div className="mb-6 grid grid-cols-2 gap-2 rounded-2xl bg-white p-3 shadow-xs sm:mb-7 sm:flex sm:flex-wrap sm:items-center sm:gap-2.5 sm:p-3.5">
-            <div className="col-span-2 flex items-center gap-1.5 text-xs font-bold uppercase text-[#2E5339] sm:col-span-1">
+            <div className="col-span-2 flex items-center gap-1.5 text-xs font-bold uppercase text-[var(--brand-secondary)] sm:col-span-1">
               <SlidersHorizontal className="h-4 w-4" />
               Filtrar:
             </div>
@@ -330,7 +376,7 @@ export function HomePage() {
             <select
               value={selectedSize}
               onChange={(e) => setSelectedSize(e.target.value)}
-              className="w-full rounded-full border border-neutral-200 bg-[#F4F1EC] px-3 py-2 text-xs font-semibold outline-none sm:w-auto sm:px-3.5 sm:py-1.5"
+              className="w-full rounded-full border border-neutral-200 bg-[var(--brand-bg)] px-3 py-2 text-xs font-semibold outline-none sm:w-auto sm:px-3.5 sm:py-1.5"
             >
               <option value="ALL">Tamaño: Todos</option>
               <option value="MINI">Mini 2.6mm</option>
@@ -340,20 +386,20 @@ export function HomePage() {
             <select
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value)}
-              className="w-full rounded-full border border-neutral-200 bg-[#F4F1EC] px-3 py-2 text-xs font-semibold outline-none sm:w-auto sm:px-3.5 sm:py-1.5"
+              className="w-full rounded-full border border-neutral-200 bg-[var(--brand-bg)] px-3 py-2 text-xs font-semibold outline-none sm:w-auto sm:px-3.5 sm:py-1.5"
             >
               <option value="ALL">Tipo: Todos</option>
               <option value="FIGURE">Figura Terminada</option>
               <option value="DIY_KIT">Kit DIY</option>
-              <option value="PACK">Pack Navideño</option>
+              <option value="PACK">{themeConfig.packLabel}</option>
             </select>
 
-            <label className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-neutral-200 bg-[#F4F1EC] px-3 py-2 text-xs font-semibold sm:w-auto sm:px-3.5 sm:py-1.5">
+            <label className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-neutral-200 bg-[var(--brand-bg)] px-3 py-2 text-xs font-semibold sm:w-auto sm:px-3.5 sm:py-1.5">
               <input
                 type="checkbox"
                 checked={onlyOnSale}
                 onChange={(e) => setOnlyOnSale(e.target.checked)}
-                className="accent-[#B81D13]"
+                className="accent-[var(--brand-primary)]"
               />
               Solo ofertas
             </label>
@@ -361,7 +407,7 @@ export function HomePage() {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="w-full rounded-full border border-neutral-200 bg-[#F4F1EC] px-3 py-2 text-xs font-semibold outline-none sm:ml-auto sm:w-auto sm:px-3.5 sm:py-1.5"
+              className="w-full rounded-full border border-neutral-200 bg-[var(--brand-bg)] px-3 py-2 text-xs font-semibold outline-none sm:ml-auto sm:w-auto sm:px-3.5 sm:py-1.5"
             >
               <option value="featured">Orden destacado</option>
               <option value="price_asc">Menor precio (S/)</option>
@@ -373,7 +419,7 @@ export function HomePage() {
               <button
                 type="button"
                 onClick={clearCatalogFilters}
-                className="col-span-2 inline-flex items-center justify-center gap-1 rounded-full bg-[#B81D13]/10 px-3 py-2 text-xs font-bold text-[#B81D13] hover:bg-[#B81D13]/20 sm:col-span-1 sm:py-1.5"
+                className="col-span-2 inline-flex items-center justify-center gap-1 rounded-full bg-[var(--brand-primary-soft)] px-3 py-2 text-xs font-bold text-[var(--brand-primary)] transition hover:opacity-80 sm:col-span-1 sm:py-1.5"
               >
                 <X className="h-3.5 w-3.5" />
                 Limpiar
@@ -391,25 +437,21 @@ export function HomePage() {
           ) : filteredProducts.length === 0 ? (
             allProducts.length === 0 ? (
               <div className="rounded-3xl bg-white p-8 text-center shadow-xs sm:p-12">
-                <p className="text-lg font-bold text-[#1E2421]">
-                  Próximamente nuevos diseños navideños
+                <p className="text-lg font-bold text-[var(--brand-ink)]">
+                  {themeConfig.emptyCatalogTitle}
                 </p>
-                <p className="mt-1 text-sm text-neutral-600">
-                  Estamos preparando nuestro catálogo de Hama Beads. ¡Vuelve pronto o explora nuestras colecciones!
-                </p>
+                <p className="mt-1 text-sm text-neutral-600">{themeConfig.emptyCatalogSubtitle}</p>
               </div>
             ) : (
               <div className="rounded-3xl bg-white p-8 text-center shadow-xs sm:p-12">
-                <p className="text-lg font-bold text-[#1E2421]">
+                <p className="text-lg font-bold text-[var(--brand-ink)]">
                   No hay diseños que coincidan con esos filtros
                 </p>
-                <p className="mt-1 text-sm text-neutral-600">
-                  Prueba quitando algún filtro para explorar todos los Hama Beads navideños.
-                </p>
+                <p className="mt-1 text-sm text-neutral-600">{themeConfig.emptyFilterSubtitle}</p>
                 <button
                   type="button"
                   onClick={clearCatalogFilters}
-                  className="mt-5 rounded-full bg-[#B81D13] px-6 py-2.5 text-sm font-bold text-white"
+                  className="mt-5 rounded-full bg-[var(--brand-primary)] px-6 py-2.5 text-sm font-bold text-white"
                 >
                   Mostrar todo el catálogo
                 </button>
@@ -427,16 +469,17 @@ export function HomePage() {
 
       {/* 3. MÁS VENDIDOS (BEST SELLERS) */}
       {visibleBestSellers.length > 0 && (
-        <section id="mas-vendidos" className="scroll-mt-20 snow-dots-bg bg-[#2E5339] py-12 text-white sm:py-14">
+        <section
+          id="mas-vendidos"
+          className={`scroll-mt-20 ${themeConfig.isChristmas ? 'snow-dots-bg' : 'bead-dots-bg'} bg-[var(--brand-secondary)] py-12 text-white sm:py-14`}
+        >
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div className="mb-8 flex items-center justify-between">
               <div>
                 <h2 className="font-display text-3xl font-bold tracking-wide sm:text-4xl">
                   Más Vendidos
                 </h2>
-                <p className="mt-1 text-sm text-white/80">
-                  Los favoritos en Hama Beads para tu árbol y regalos navideños
-                </p>
+                <p className="mt-1 text-sm text-white/80">{themeConfig.bestSellersSubtitle}</p>
               </div>
 
               <div className="flex items-center gap-2">
@@ -444,7 +487,7 @@ export function HomePage() {
                   type="button"
                   onClick={() => shiftBestSellers(-1)}
                   aria-label="Anterior"
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#2E5339] shadow transition hover:bg-[#F4A968] hover:text-[#8E150D]"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[var(--brand-secondary)] shadow transition hover:bg-[var(--brand-accent)] hover:text-[var(--brand-accent-ink)]"
                 >
                   <ArrowLeft className="h-4 w-4" />
                 </button>
@@ -452,7 +495,7 @@ export function HomePage() {
                   type="button"
                   onClick={() => shiftBestSellers(1)}
                   aria-label="Siguiente"
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#2E5339] shadow transition hover:bg-[#F4A968] hover:text-[#8E150D]"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[var(--brand-secondary)] shadow transition hover:bg-[var(--brand-accent)] hover:text-[var(--brand-accent-ink)]"
                 >
                   <ArrowRight className="h-4 w-4" />
                 </button>
@@ -469,13 +512,15 @@ export function HomePage() {
       )}
 
       {/* 4. ENCUENTRA EL REGALO PERFECTO + SUGERENCIAS CURADAS */}
-      <section id="regalos" className="scroll-mt-20 bg-[#F4F1EC] py-12 pb-20 sm:py-14 sm:pb-20">
+      <section id="regalos" className="scroll-mt-20 bg-[var(--brand-bg)] py-12 pb-20 sm:py-14 sm:pb-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="relative overflow-hidden rounded-[32px] bg-[#B81D13] px-5 pt-10 pb-8 text-white shadow-2xl sm:px-8">
-            <div
-              className="pointer-events-none absolute top-0 left-0 right-0 h-3 bg-gradient-to-r from-white/90 via-white/40 to-white/90"
-              aria-hidden="true"
-            />
+          <div className="relative overflow-hidden rounded-[32px] bg-[var(--brand-primary)] px-5 pt-10 pb-8 text-white shadow-2xl sm:px-8">
+            {themeConfig.isChristmas && (
+              <div
+                className="pointer-events-none absolute top-0 left-0 right-0 h-3 bg-gradient-to-r from-white/90 via-white/40 to-white/90"
+                aria-hidden="true"
+              />
+            )}
 
             <div className="text-center">
               <h2 className="font-display text-3xl font-bold sm:text-4xl">
@@ -492,13 +537,13 @@ export function HomePage() {
               className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
             >
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#FDE6CE]">
+                <label className="mb-1 block text-xs font-semibold text-[var(--brand-accent-soft)]">
                   ¿Para quién compras?
                 </label>
                 <select
                   value={audience}
                   onChange={(e) => setAudience(e.target.value)}
-                  className="w-full rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-[#1E2421] outline-none"
+                  className="w-full rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-[var(--brand-ink)] outline-none"
                 >
                   <option value="ALL">Para todos</option>
                   <option value="KIDS">Niños y Fans</option>
@@ -507,13 +552,13 @@ export function HomePage() {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#FDE6CE]">
+                <label className="mb-1 block text-xs font-semibold text-[var(--brand-accent-soft)]">
                   Presupuesto en Soles
                 </label>
                 <select
                   value={budget}
                   onChange={(e) => setBudget(e.target.value)}
-                  className="w-full rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-[#1E2421] outline-none"
+                  className="w-full rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-[var(--brand-ink)] outline-none"
                 >
                   <option value="ALL">Cualquier precio</option>
                   <option value="UNDER_20">Hasta S/ 20.00</option>
@@ -523,29 +568,29 @@ export function HomePage() {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#FDE6CE]">
+                <label className="mb-1 block text-xs font-semibold text-[var(--brand-accent-soft)]">
                   Tipo de producto
                 </label>
                 <select
                   value={giftType}
                   onChange={(e) => setGiftType(e.target.value)}
-                  className="w-full rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-[#1E2421] outline-none"
+                  className="w-full rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-[var(--brand-ink)] outline-none"
                 >
                   <option value="ALL">Todos los tipos</option>
                   <option value="FIGURE">Figura Terminada</option>
                   <option value="DIY_KIT">Kit DIY para Armar</option>
-                  <option value="PACK">Pack Navideño</option>
+                  <option value="PACK">{themeConfig.packLabel}</option>
                 </select>
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#FDE6CE]">
+                <label className="mb-1 block text-xs font-semibold text-[var(--brand-accent-soft)]">
                   Tamaño de cuenta
                 </label>
                 <select
                   value={giftSize}
                   onChange={(e) => setGiftSize(e.target.value)}
-                  className="w-full rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-[#1E2421] outline-none"
+                  className="w-full rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-[var(--brand-ink)] outline-none"
                 >
                   <option value="ALL">Mini y Midi</option>
                   <option value="MINI">Mini 2.6mm (Llaveros)</option>
@@ -557,7 +602,7 @@ export function HomePage() {
                 <button
                   type="submit"
                   disabled={searchingGifts}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#F4A968] px-8 py-3 text-sm font-extrabold text-[#6E120A] shadow-lg transition hover:bg-[#f6b880]"
+                  className="inline-flex items-center gap-2 rounded-full bg-[var(--brand-accent)] px-8 py-3 text-sm font-extrabold text-[var(--brand-accent-ink)] shadow-lg transition hover:bg-[var(--brand-accent-hover)]"
                 >
                   <Gift className="h-4 w-4" />
                   {searchingGifts ? 'Buscando...' : 'Recomendar Regalos'}
@@ -565,7 +610,9 @@ export function HomePage() {
               </div>
             </form>
 
-            <div className="snow-dots-bg mt-8 rounded-[24px] bg-[#2E5339] p-5 sm:p-6">
+            <div
+              className={`${themeConfig.isChristmas ? 'snow-dots-bg' : 'bead-dots-bg border border-white/10'} mt-8 rounded-[24px] bg-[var(--brand-secondary)] p-5 sm:p-6`}
+            >
               <h3 className="mb-5 text-center font-display text-2xl font-bold text-white">
                 Sugerencias para Ti
               </h3>
@@ -576,7 +623,7 @@ export function HomePage() {
                   <button
                     type="button"
                     onClick={scrollToCatalog}
-                    className="font-bold underline text-[#F4A968]"
+                    className="font-bold text-[var(--brand-accent)] underline"
                   >
                     Ver todo el catálogo
                   </button>

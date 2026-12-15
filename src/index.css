@@ -1,5 +1,44 @@
 @import "tailwindcss";
 
+:root,
+html[data-theme='none'] {
+  --brand-primary: #18181b;
+  --brand-primary-hover: #27272a;
+  --brand-primary-dark: #09090b;
+  --brand-primary-soft: rgba(24, 24, 27, 0.08);
+  --brand-secondary: #27272a;
+  --brand-secondary-hover: #18181b;
+  --brand-secondary-dark: #111113;
+  --brand-secondary-soft: rgba(39, 39, 42, 0.1);
+  --brand-accent: #ffffff;
+  --brand-accent-hover: #e4e4e7;
+  --brand-accent-ink: #18181b;
+  --brand-accent-soft: #d4d4d8;
+  --brand-frame-from: #27272a;
+  --brand-frame-to: #111113;
+  --brand-bg: #f5f5f3;
+  --brand-ink: #18181b;
+}
+
+html[data-theme='christmas'] {
+  --brand-primary: #b81d13;
+  --brand-primary-hover: #9e190e;
+  --brand-primary-dark: #8e150d;
+  --brand-primary-soft: rgba(184, 29, 19, 0.1);
+  --brand-secondary: #2e5339;
+  --brand-secondary-hover: #23412c;
+  --brand-secondary-dark: #1c3524;
+  --brand-secondary-soft: rgba(46, 83, 57, 0.1);
+  --brand-accent: #f4a968;
+  --brand-accent-hover: #f7b982;
+  --brand-accent-ink: #6e120a;
+  --brand-accent-soft: #fde6ce;
+  --brand-frame-from: #ca2b1b;
+  --brand-frame-to: #9e180d;
+  --brand-bg: #f4f1ec;
+  --brand-ink: #1e2421;
+}
+
 @layer base {
   html,
   body {
@@ -54,6 +93,11 @@
     radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px);
   background-size: 48px 48px, 32px 32px;
   background-position: 0 0, 16px 18px;
+}
+
+.bead-dots-bg {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1.5px, transparent 1.5px);
+  background-size: 22px 22px;
 }
 
 .festive-text-snow {

@@ -8,20 +8,31 @@ import React, {
   useState,
 } from 'react';
 import { API_URL, fetchPublicSettings, validateCart } from '../lib/api';
+import { getThemeConfig, type ThemeConfig } from '../lib/theme';
 import { ECOMMERCE_LIMITS } from '../lib/validation';
-import type { CartItem, Product, StoreSettings } from '../types';
+import type { CartItem, Product, StoreSettings, StoreTheme } from '../types';
 
 const CART_KEY = 'beadi_cart_v1';
 const WISHLIST_KEY = 'beadi_wishlist_v1';
+const THEME_KEY = 'beadi_theme_v1';
+
+function readCachedTheme(): StoreTheme {
+  try {
+    return localStorage.getItem(THEME_KEY) === 'CHRISTMAS' ? 'CHRISTMAS' : 'NONE';
+  } catch {
+    return 'NONE';
+  }
+}
 
 const DEFAULT_SETTINGS: StoreSettings = {
   store_name: 'beadi',
-  store_tagline: 'Creaciones navideñas en Hama Beads hechos a mano',
+  store_tagline: 'Creaciones en Hama Beads hechos a mano',
+  store_theme: 'NONE',
   currency_code: 'PEN',
   currency_symbol: 'S/',
   whatsapp_number: '51987552059',
   whatsapp_display: '+51 987 552 059',
-  whatsapp_greeting: '¡Hola beadi! Quiero confirmar este pedido navideño de Hama Beads:',
+  whatsapp_greeting: '¡Hola beadi! Quiero confirmar este pedido de Hama Beads:',
   promo_title: 'Destapa Ofertas Navideñas Exclusivas',
   promo_description:
     'Combos, adornos de árbol y kits DIY en Hama Beads con precios especiales de temporada para sorprender en esta Navidad.',
@@ -66,6 +77,7 @@ interface StoreContextValue {
   cart: CartItem[];
   wishlist: Product[];
   settings: StoreSettings;
+  themeConfig: ThemeConfig;
   catalogVersion: number;
   isCartOpen: boolean;
   isWishlistOpen: boolean;
@@ -110,7 +122,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }
   });
 
-  const [settings, setSettings] = useState<StoreSettings>(DEFAULT_SETTINGS);
+  const [settings, setSettings] = useState<StoreSettings>(() => ({
+    ...DEFAULT_SETTINGS,
+    store_theme: readCachedTheme(),
+  }));
   const [catalogVersion, setCatalogVersion] = useState(0);
   const [isCartOpen, setCartOpen] = useState(false);
   const [isWishlistOpen, setWishlistOpen] = useState(false);
@@ -146,11 +161,33 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const themeConfig = useMemo(() => getThemeConfig(settings.store_theme), [settings.store_theme]);
+
   useEffect(() => {
+    document.documentElement.dataset.theme =
+      settings.store_theme === 'CHRISTMAS' ? 'christmas' : 'none';
+    document.title = themeConfig.pageTitle;
+    try {
+      localStorage.setItem(THEME_KEY, settings.store_theme);
+    } catch {
+      // ignorar cuota
+    }
+  }, [settings.store_theme, themeConfig.pageTitle]);
+
+  const refreshSettings = useCallback(() => {
     fetchPublicSettings()
-      .then((s) => setSettings(s))
+      .then((s) =>
+        setSettings({
+          ...s,
+          store_theme: s.store_theme === 'CHRISTMAS' ? 'CHRISTMAS' : 'NONE',
+        })
+      )
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    refreshSettings();
+  }, [refreshSettings]);
 
   // Actualización en vivo mediante WebSocket (Durable Object) sin recargar la página
   useEffect(() => {
@@ -181,9 +218,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             setCatalogVersion((v) => v + 1);
             void syncCartWithServer();
           } else if (msg.event === 'settings') {
-            fetchPublicSettings()
-              .then((s) => setSettings(s))
-              .catch(() => {});
+            refreshSettings();
           }
         } catch {
           // ignorar mensajes que no son JSON
@@ -207,6 +242,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const handleVisibility = () => {
       if (document.visibilityState === 'visible') {
         setCatalogVersion((v) => v + 1);
+        refreshSettings();
         void syncCartWithServer();
       }
     };
@@ -218,7 +254,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       ws?.close();
       document.removeEventListener('visibilitychange', handleVisibility);
     };
-  }, [syncCartWithServer]);
+  }, [syncCartWithServer, refreshSettings]);
 
   useEffect(() => {
     try {
@@ -390,6 +426,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         cart,
         wishlist,
         settings,
+        themeConfig,
         catalogVersion,
         isCartOpen,
         isWishlistOpen,
@@ -413,7 +450,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       {children}
       {toast && (
         <div
-          className={`fixed right-4 left-4 z-50 mx-auto max-w-sm rounded-full border border-[#F4A968]/40 bg-[#1E3A28] px-5 py-3 text-center text-xs font-semibold text-white shadow-xl sm:left-auto sm:right-5 sm:max-w-md sm:text-sm ${
+          className={`fixed right-4 left-4 z-50 mx-auto max-w-sm rounded-full border border-[var(--brand-accent)]/40 bg-[var(--brand-secondary-dark)] px-5 py-3 text-center text-xs font-semibold text-white shadow-xl sm:left-auto sm:right-5 sm:max-w-md sm:text-sm ${
             totals.cartCount > 0 ? 'bottom-20 sm:bottom-20' : 'bottom-5'
           }`}
         >

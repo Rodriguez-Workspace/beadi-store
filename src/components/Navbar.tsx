@@ -19,7 +19,7 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-[#B81D13]/95 backdrop-blur-md shadow-md">
+    <header className="sticky top-0 z-40 bg-[var(--brand-primary)]/95 backdrop-blur-md shadow-md transition-colors duration-300">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-6 sm:py-3">
         {/* Logo beadi */}
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
@@ -47,19 +47,19 @@ export function Navbar() {
         <nav className="hidden items-center gap-5 md:flex">
           <a
             href="/#catalogo"
-            className="rounded-full bg-[#F4A968] px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wide text-[#6E120A] shadow-xs transition hover:bg-[#f7b982]"
+            className="rounded-full bg-[var(--brand-accent)] px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wide text-[var(--brand-accent-ink)] shadow-xs transition hover:bg-[var(--brand-accent-hover)]"
           >
             Catálogo
           </a>
           <a
             href="/#mas-vendidos"
-            className="text-sm font-semibold text-white/95 transition hover:text-[#F4A968]"
+            className="text-sm font-semibold text-white/95 transition hover:text-[var(--brand-accent)]"
           >
             Más Vendidos
           </a>
           <a
             href="/#regalos"
-            className="text-sm font-semibold text-white/95 transition hover:text-[#F4A968]"
+            className="text-sm font-semibold text-white/95 transition hover:text-[var(--brand-accent)]"
           >
             Regalos
           </a>
@@ -82,7 +82,7 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F4A968] text-[#8E170D] shadow transition hover:scale-105 sm:h-9 sm:w-9 lg:hidden"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--brand-accent)] text-[var(--brand-accent-ink)] shadow transition hover:scale-105 sm:h-9 sm:w-9 lg:hidden"
             aria-label="Buscar productos"
           >
             <Search className="h-4 w-4 stroke-[2.4]" />
@@ -91,12 +91,12 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => setWishlistOpen(true)}
-            className="relative flex h-8 w-8 items-center justify-center rounded-full bg-[#F4A968] text-[#8E170D] shadow transition hover:scale-105 sm:h-9 sm:w-9"
+            className="relative flex h-8 w-8 items-center justify-center rounded-full bg-[var(--brand-accent)] text-[var(--brand-accent-ink)] shadow transition hover:scale-105 sm:h-9 sm:w-9"
             aria-label="Ver favoritos"
           >
             <Heart className="h-4 w-4 stroke-[2.4]" />
             {wishlist.length > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-white px-1 text-[10px] font-bold text-[#B81D13] sm:h-5 sm:min-w-5 sm:text-[11px]">
+              <span className="absolute -top-1.5 -right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-white px-1 text-[10px] font-bold text-[var(--brand-primary)] sm:h-5 sm:min-w-5 sm:text-[11px]">
                 {wishlist.length}
               </span>
             )}
@@ -105,10 +105,10 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => setCartOpen(true)}
-            className="relative flex items-center gap-1.5 rounded-full bg-[#2E5339] px-2.5 py-1.5 text-white shadow ring-1 ring-white/20 transition hover:bg-[#23412C] sm:gap-2 sm:px-3"
+            className="relative flex items-center gap-1.5 rounded-full bg-[var(--brand-secondary)] px-2.5 py-1.5 text-white shadow ring-1 ring-white/20 transition hover:bg-[var(--brand-secondary-hover)] sm:gap-2 sm:px-3"
             aria-label="Ver carrito"
           >
-            <ShoppingCart className="h-4 w-4 text-[#F4A968]" />
+            <ShoppingCart className="h-4 w-4 text-[var(--brand-accent)]" />
             <span className="text-xs font-extrabold whitespace-nowrap">
               {cartCount > 0 ? (
                 formatPEN(cartTotal, settings.currency_symbol)
@@ -122,12 +122,12 @@ export function Navbar() {
 
       {/* Mobile Nav */}
       {mobileOpen && (
-        <div className="border-t border-white/15 bg-[#9E190E] px-5 py-4 md:hidden">
+        <div className="border-t border-white/15 bg-[var(--brand-primary-hover)] px-5 py-4 md:hidden">
           <div className="flex flex-col gap-3">
             <a
               href="/#catalogo"
               onClick={() => setMobileOpen(false)}
-              className="text-sm font-extrabold text-[#F4A968]"
+              className="text-sm font-extrabold text-[var(--brand-accent)]"
             >
               Catálogo Completo
             </a>

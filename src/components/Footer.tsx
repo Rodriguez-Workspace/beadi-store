@@ -3,14 +3,17 @@ import { useStore } from '../context/StoreContext';
 import { buildDirectWhatsappUrl } from '../lib/format';
 
 export function Footer() {
-  const { settings } = useStore();
+  const { settings, themeConfig } = useStore();
   const contactUrl = buildDirectWhatsappUrl(
     settings.whatsapp_number,
-    `¡Hola ${settings.store_name}! Tengo una consulta sobre los Hama Beads navideños.`
+    themeConfig.footerWhatsappMessage(settings.store_name)
   );
 
   return (
-    <footer id="contacto" className="scroll-mt-20 bg-[#1C3524] pb-24 text-white">
+    <footer
+      id="contacto"
+      className="scroll-mt-20 bg-[var(--brand-secondary-dark)] pb-24 text-white transition-colors duration-300"
+    >
       <div className="mx-auto grid max-w-6xl gap-8 px-6 py-12 md:grid-cols-3">
         <div>
           <div className="inline-flex items-center rounded-2xl bg-white px-3.5 py-2 shadow-sm">
@@ -21,13 +24,12 @@ export function Footer() {
             />
           </div>
           <p className="mt-3 text-sm leading-relaxed text-white/80">
-            {settings.store_tagline}. Hechos a mano en Perú con cuentas Hama Mini y Midi, listos para
-            decorar o regalar esta Navidad.
+            {settings.store_tagline}. {themeConfig.footerDescriptionSuffix}
           </p>
         </div>
 
         <div>
-          <h4 className="font-display text-lg tracking-wide text-[#F4A968] uppercase">
+          <h4 className="font-display text-lg tracking-wide text-[var(--brand-accent)] uppercase">
             Tienda
           </h4>
           <ul className="mt-3 space-y-2 text-sm text-white/80">
@@ -50,12 +52,10 @@ export function Footer() {
         </div>
 
         <div>
-          <h4 className="font-display text-lg tracking-wide text-[#F4A968] uppercase">
+          <h4 className="font-display text-lg tracking-wide text-[var(--brand-accent)] uppercase">
             Pedidos por WhatsApp
           </h4>
-          <p className="mt-3 text-sm text-white/80">
-            ¿Buscas un diseño navideño personalizado en Hama Beads? Escríbenos directo:
-          </p>
+          <p className="mt-3 text-sm text-white/80">{themeConfig.footerWhatsappPrompt}</p>
           <a
             href={contactUrl}
             target="_blank"
@@ -69,8 +69,8 @@ export function Footer() {
       </div>
 
       <div className="border-t border-white/10 py-4 text-center text-xs text-white/60">
-        © {new Date().getFullYear()} {settings.store_name} · Hama Beads Navideños · Precios en Soles
-        (PEN)
+        © {new Date().getFullYear()} {settings.store_name} · {themeConfig.footerCopyrightLabel} ·
+        Precios en Soles (PEN)
       </div>
     </footer>
   );

@@ -29,6 +29,7 @@ export function CheckoutPage() {
     syncCartWithServer,
     cartWarnings,
     settings,
+    themeConfig,
   } = useStore();
 
   const [customerName, setCustomerName] = useState('');
@@ -123,16 +124,16 @@ export function CheckoutPage() {
 
   if (confirmed) {
     return (
-      <div className="min-h-[80vh] bg-[#F4F1EC] px-4 py-8 sm:py-12">
+      <div className="min-h-[80vh] bg-[var(--brand-bg)] px-4 py-8 sm:py-12">
         <div className="mx-auto max-w-2xl rounded-3xl bg-white p-5 shadow-xl sm:rounded-[32px] sm:p-8">
           <div className="flex flex-col items-center text-center">
             <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#25D366]/15 text-[#25D366]">
               <CheckCircle2 className="h-10 w-10" />
             </div>
-            <span className="mt-4 rounded-full bg-[#2E5339]/10 px-4 py-1 text-xs font-extrabold uppercase tracking-wider text-[#2E5339]">
+            <span className="mt-4 rounded-full bg-[var(--brand-secondary-soft)] px-4 py-1 text-xs font-extrabold uppercase tracking-wider text-[var(--brand-secondary)]">
               Pedido registrado · {confirmed.order.orderNumber}
             </span>
-            <h1 className="mt-3 font-display text-3xl font-bold text-[#1E2421]">
+            <h1 className="mt-3 font-display text-3xl font-bold text-[var(--brand-ink)]">
               ¡Tu resumen está listo para WhatsApp!
             </h1>
             <p className="mt-2 text-sm text-neutral-600">
@@ -141,8 +142,8 @@ export function CheckoutPage() {
             </p>
           </div>
 
-          <div className="mt-6 overflow-x-auto rounded-2xl bg-[#F4F1EC] p-4">
-            <pre className="whitespace-pre-wrap break-words font-sans text-xs leading-relaxed text-[#1E2421]">
+          <div className="mt-6 overflow-x-auto rounded-2xl bg-[var(--brand-bg)] p-4">
+            <pre className="whitespace-pre-wrap break-words font-sans text-xs leading-relaxed text-[var(--brand-ink)]">
               {confirmed.whatsappMessage}
             </pre>
           </div>
@@ -162,7 +163,7 @@ export function CheckoutPage() {
             <button
               type="button"
               onClick={handleCopyMessage}
-              className="flex items-center justify-center gap-2 rounded-full border border-neutral-300 px-5 py-3.5 text-sm font-bold text-[#1E2421] hover:bg-neutral-100"
+              className="flex items-center justify-center gap-2 rounded-full border border-neutral-300 px-5 py-3.5 text-sm font-bold text-[var(--brand-ink)] hover:bg-neutral-100"
             >
               <Copy className="h-4 w-4" />
               {copied ? '¡Copiado!' : 'Copiar resumen'}
@@ -170,7 +171,7 @@ export function CheckoutPage() {
           </div>
 
           <div className="mt-6 text-center">
-            <Link to="/" className="text-sm font-bold text-[#B81D13] hover:underline">
+            <Link to="/" className="text-sm font-bold text-[var(--brand-primary)] hover:underline">
               Seguir viendo el catálogo
             </Link>
           </div>
@@ -181,16 +182,16 @@ export function CheckoutPage() {
 
   if (cart.length === 0) {
     return (
-      <div className="min-h-[75vh] bg-[#F4F1EC] py-20 text-center">
+      <div className="min-h-[75vh] bg-[var(--brand-bg)] py-20 text-center">
         <div className="mx-auto max-w-md rounded-3xl bg-white p-10 shadow">
-          <ShoppingBag className="mx-auto mb-3 h-12 w-12 text-[#B81D13]/40" />
-          <h1 className="font-display text-2xl font-bold text-[#1E2421]">Tu carrito está vacío</h1>
-          <p className="mt-2 text-sm text-neutral-600">
-            Agrega algunos diseños de Hama Beads navideños antes de enviar tu pedido por WhatsApp.
-          </p>
+          <ShoppingBag className="mx-auto mb-3 h-12 w-12 text-[var(--brand-primary)]/40" />
+          <h1 className="font-display text-2xl font-bold text-[var(--brand-ink)]">
+            Tu carrito está vacío
+          </h1>
+          <p className="mt-2 text-sm text-neutral-600">{themeConfig.checkoutEmptyText}</p>
           <Link
             to="/"
-            className="mt-6 inline-block rounded-full bg-[#B81D13] px-7 py-3 text-sm font-bold text-white"
+            className="mt-6 inline-block rounded-full bg-[var(--brand-primary)] px-7 py-3 text-sm font-bold text-white"
           >
             Explorar Tienda
           </Link>
@@ -200,9 +201,9 @@ export function CheckoutPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F4F1EC] py-10">
+    <div className="min-h-screen bg-[var(--brand-bg)] py-10">
       <div className="mx-auto max-w-5xl px-4 sm:px-6">
-        <h1 className="mb-6 font-display text-3xl font-bold text-[#B81D13] sm:text-4xl">
+        <h1 className="mb-6 font-display text-3xl font-bold text-[var(--brand-primary)] sm:text-4xl">
           Finalizar Pedido por WhatsApp
         </h1>
 
@@ -227,12 +228,12 @@ export function CheckoutPage() {
             onSubmit={handleSubmit}
             className="space-y-4 rounded-3xl bg-white p-5 shadow-md sm:rounded-[28px] sm:p-8 lg:col-span-3"
           >
-            <h2 className="font-display text-xl font-bold text-[#2E5339]">
+            <h2 className="font-display text-xl font-bold text-[var(--brand-secondary)]">
               1. Tus datos para el resumen
             </h2>
 
             {error && (
-              <div className="rounded-2xl bg-[#B81D13]/10 px-4 py-3 text-sm font-semibold text-[#B81D13]">
+              <div className="rounded-2xl bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
                 {error}
               </div>
             )}
@@ -252,14 +253,14 @@ export function CheckoutPage() {
                   }
                 }}
                 placeholder="Ej. Valeria Torres"
-                className={`w-full rounded-2xl border bg-[#F4F1EC] px-4 py-3 text-sm outline-none ${
+                className={`w-full rounded-2xl border bg-[var(--brand-bg)] px-4 py-3 text-sm outline-none ${
                   fieldErrors.customerName
-                    ? 'border-[#B81D13]'
-                    : 'border-neutral-200 focus:border-[#B81D13]'
+                    ? 'border-rose-600'
+                    : 'border-neutral-200 focus:border-[var(--brand-primary)]'
                 }`}
               />
               {fieldErrors.customerName && (
-                <p className="mt-1 text-xs font-semibold text-[#B81D13]">
+                <p className="mt-1 text-xs font-semibold text-rose-700">
                   {fieldErrors.customerName}
                 </p>
               )}
@@ -280,14 +281,14 @@ export function CheckoutPage() {
                   }
                 }}
                 placeholder="Ej. +51 987 552 059"
-                className={`w-full rounded-2xl border bg-[#F4F1EC] px-4 py-3 text-sm outline-none ${
+                className={`w-full rounded-2xl border bg-[var(--brand-bg)] px-4 py-3 text-sm outline-none ${
                   fieldErrors.customerPhone
-                    ? 'border-[#B81D13]'
-                    : 'border-neutral-200 focus:border-[#B81D13]'
+                    ? 'border-rose-600'
+                    : 'border-neutral-200 focus:border-[var(--brand-primary)]'
                 }`}
               />
               {fieldErrors.customerPhone && (
-                <p className="mt-1 text-xs font-semibold text-[#B81D13]">
+                <p className="mt-1 text-xs font-semibold text-rose-700">
                   {fieldErrors.customerPhone}
                 </p>
               )}
@@ -308,14 +309,14 @@ export function CheckoutPage() {
                   }
                 }}
                 placeholder="Ej. San Borja, Lima o recojo en taller"
-                className={`w-full rounded-2xl border bg-[#F4F1EC] px-4 py-3 text-sm outline-none ${
+                className={`w-full rounded-2xl border bg-[var(--brand-bg)] px-4 py-3 text-sm outline-none ${
                   fieldErrors.shippingAddress
-                    ? 'border-[#B81D13]'
-                    : 'border-neutral-200 focus:border-[#B81D13]'
+                    ? 'border-rose-600'
+                    : 'border-neutral-200 focus:border-[var(--brand-primary)]'
                 }`}
               />
               {fieldErrors.shippingAddress && (
-                <p className="mt-1 text-xs font-semibold text-[#B81D13]">
+                <p className="mt-1 text-xs font-semibold text-rose-700">
                   {fieldErrors.shippingAddress}
                 </p>
               )}
@@ -339,14 +340,14 @@ export function CheckoutPage() {
                   }
                 }}
                 placeholder="Ej. Con argolla de llavero, envolver para regalo..."
-                className={`w-full rounded-2xl border bg-[#F4F1EC] px-4 py-3 text-sm outline-none ${
+                className={`w-full rounded-2xl border bg-[var(--brand-bg)] px-4 py-3 text-sm outline-none ${
                   fieldErrors.notes
-                    ? 'border-[#B81D13]'
-                    : 'border-neutral-200 focus:border-[#B81D13]'
+                    ? 'border-rose-600'
+                    : 'border-neutral-200 focus:border-[var(--brand-primary)]'
                 }`}
               />
               {fieldErrors.notes && (
-                <p className="mt-1 text-xs font-semibold text-[#B81D13]">{fieldErrors.notes}</p>
+                <p className="mt-1 text-xs font-semibold text-rose-700">{fieldErrors.notes}</p>
               )}
             </div>
 
@@ -363,30 +364,33 @@ export function CheckoutPage() {
           {/* Resumen */}
           <div className="h-fit rounded-3xl bg-white p-5 shadow-md sm:rounded-[28px] sm:p-6 lg:col-span-2">
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="font-display text-xl font-bold text-[#2E5339]">
+              <h2 className="font-display text-xl font-bold text-[var(--brand-secondary)]">
                 2. Resumen del pedido
               </h2>
-              <span className="rounded-full bg-[#F4F1EC] px-2.5 py-1 text-xs font-bold text-neutral-600">
+              <span className="rounded-full bg-[var(--brand-bg)] px-2.5 py-1 text-xs font-bold text-neutral-600">
                 {cartCount} / {ECOMMERCE_LIMITS.MAX_TOTAL_UNITS_PER_ORDER} u.
               </span>
             </div>
 
             <div className="space-y-3">
               {cart.map(({ product, quantity }) => (
-                <div key={product.id} className="flex items-center gap-3 border-b border-neutral-100 pb-3">
+                <div
+                  key={product.id}
+                  className="flex items-center gap-3 border-b border-neutral-100 pb-3"
+                >
                   <img
                     src={resolveAssetUrl(product.imageUrl)}
                     alt={product.name}
-                    className="h-14 w-14 shrink-0 rounded-xl object-cover bg-[#B81D13]"
+                    className="h-14 w-14 shrink-0 rounded-xl bg-[var(--brand-primary)] object-cover"
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-bold text-[#1E2421]">{product.name}</p>
+                    <p className="truncate text-sm font-bold text-[var(--brand-ink)]">{product.name}</p>
                     <p className="text-xs text-neutral-500">
                       {quantity} × {formatPEN(product.finalPrice, settings.currency_symbol)} ·{' '}
                       {beadSizeLabel(product.beadSize)}
                     </p>
                   </div>
-                  <span className="shrink-0 text-sm font-extrabold text-[#B81D13]">
+                  <span className="shrink-0 text-sm font-extrabold text-[var(--brand-primary)]">
                     {formatPEN(product.finalPrice * quantity, settings.currency_symbol)}
                   </span>
                 </div>
@@ -399,12 +403,12 @@ export function CheckoutPage() {
                 <span>{formatPEN(cartSubtotal, settings.currency_symbol)}</span>
               </div>
               {cartSavings > 0 && (
-                <div className="flex justify-between font-semibold text-[#2E5339]">
-                  <span>Ahorro navideño</span>
+                <div className="flex justify-between font-semibold text-[var(--brand-secondary)]">
+                  <span>{themeConfig.savingsLabel}</span>
                   <span>-{formatPEN(cartSavings, settings.currency_symbol)}</span>
                 </div>
               )}
-              <div className="flex justify-between border-t border-neutral-200 pt-3 text-lg font-extrabold text-[#B81D13]">
+              <div className="flex justify-between border-t border-neutral-200 pt-3 text-lg font-extrabold text-[var(--brand-primary)]">
                 <span>Total</span>
                 <span>{formatPEN(cartTotal, settings.currency_symbol)}</span>
               </div>

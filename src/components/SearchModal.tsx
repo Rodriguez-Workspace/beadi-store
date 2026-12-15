@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useStore } from '../context/StoreContext';
 
 export function SearchModal() {
-  const { isSearchOpen, setSearchOpen } = useStore();
+  const { isSearchOpen, setSearchOpen, themeConfig } = useStore();
   const [query, setQuery] = useState('');
   const navigate = useNavigate();
 
@@ -21,7 +21,7 @@ export function SearchModal() {
     <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/55 p-4 pt-24 backdrop-blur-xs">
       <div className="w-full max-w-xl rounded-3xl bg-white p-5 shadow-2xl">
         <div className="mb-3 flex items-center justify-between">
-          <h3 className="font-display text-xl text-[#B81D13] uppercase">
+          <h3 className="font-display text-xl text-[var(--brand-primary)] uppercase">
             Buscar en beadi
           </h3>
           <button
@@ -41,13 +41,13 @@ export function SearchModal() {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Ej. corona, llavero, reno, kit DIY..."
-              className="w-full rounded-full border border-neutral-300 bg-[#F4F1EC] py-3 pr-4 pl-10 text-sm outline-none focus:border-[#B81D13]"
+              placeholder={themeConfig.searchPlaceholder}
+              className="w-full rounded-full border border-neutral-300 bg-[var(--brand-bg)] py-3 pr-4 pl-10 text-sm outline-none focus:border-[var(--brand-primary)]"
             />
           </div>
           <button
             type="submit"
-            className="rounded-full bg-[#B81D13] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#9E190E]"
+            className="rounded-full bg-[var(--brand-primary)] px-6 py-3 text-sm font-bold text-white transition hover:bg-[var(--brand-primary-hover)]"
           >
             Buscar
           </button>

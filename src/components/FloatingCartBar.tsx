@@ -13,13 +13,13 @@ export function FloatingCartBar() {
 
   return (
     <div className="fixed right-3 bottom-3 left-3 z-40 mx-auto max-w-2xl sm:right-4 sm:bottom-4 sm:left-4">
-      <div className="flex items-center justify-between gap-2 rounded-full border border-[#F4A968]/50 bg-[#1E3A28]/95 px-3 py-2 text-white shadow-2xl backdrop-blur-md sm:gap-3 sm:px-5 sm:py-2.5">
+      <div className="flex items-center justify-between gap-2 rounded-full border border-[var(--brand-accent)]/50 bg-[var(--brand-secondary-dark)]/95 px-3 py-2 text-white shadow-2xl backdrop-blur-md sm:gap-3 sm:px-5 sm:py-2.5">
         <button
           type="button"
           onClick={() => setCartOpen(true)}
           className="flex min-w-0 items-center gap-2 text-left sm:gap-2.5"
         >
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F4A968] text-[#6E120A] sm:h-9 sm:w-9">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--brand-accent)] text-[var(--brand-accent-ink)] sm:h-9 sm:w-9">
             <ShoppingBag className="h-4 w-4" />
           </span>
           <div className="min-w-0">
